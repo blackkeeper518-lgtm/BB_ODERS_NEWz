@@ -183,9 +183,11 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
     try { localStorage.setItem(GLOBAL_THEME_KEY, next.themeKey); window.dispatchEvent(new CustomEvent(GLOBAL_THEME_EVENT)); void persistSelection("theme", next.themeKey); } catch { /* private mode */ }
   };
   const selectAppearance = (layer: AppearanceLayer, key: string) => {
-    const next = { ...appearance, [layer]: key };
-    setAppearance(next);
-    try { saveAppearanceSettings(next); void persistSelection(layer === "background" ? "background" : "other", layer === "background" ? key : JSON.stringify(next)); } catch { /* private mode */ }
+    setAppearance(current => {
+      const next = { ...current, [layer]: key };
+      try { saveAppearanceSettings(next); void persistSelection(layer === "background" ? "background" : "other", layer === "background" ? key : JSON.stringify(next)); } catch { /* private mode */ }
+      return next;
+    });
   };
   const style = {
     "--global-bg": theme.bg,

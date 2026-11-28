@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="th" data-theme="horizon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB STORE — Theme Control Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="art" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="glow-a"></div>
+  <div class="glow-b"></div>
+  <div class="shape hole"></div>
+  <div class="shape streaks"></div>
+  <div class="shape milky"></div>
+  <div class="shape grid"></div>
+  <div class="shape rain"></div>
+  <div class="shape rings"><i></i><i></i><i></i></div>
+  <div class="shape sun"></div>
+  <div class="shape tunnel"></div>
+</div>
+
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="mark"></span>
+      <span><b>BB STORE</b><small>APPEARANCE</small></span>
+    </a>
+    <nav class="theme-strip" id="themeStrip" aria-label="เลือกบรรยากาศพื้นหลัง"></nav>
+    <span class="spacer"></span>
+    <div class="clock" id="clock">16:22<span>:03</span></div>
+    <a class="ghost-link" href="index.html">← Order Control</a>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <h1>Appearance Control Room <em>/</em> 6 ชั้น + Button Lab</h1>
+        <p>เลือก Dark Base, Accent Theme, Background, Card Material, Frame และ State แยกกัน พร้อมปรับปุ่มอิสระ — ข้อมูลธุรกิจไม่ถูกแตะต้อง</p>
+      </div>
+      <span class="badge-theme" id="backgroundBadge">BACKGROUND · EVENT HORIZON</span>
+    </div>
+
+    <section class="layer-group">
+      <div class="layer-title"><span>01 / DARK BASE</span><p>โครงสร้างมืดกลางทั้งเว็บ — พื้น, surface, panel และเส้นแบ่ง</p></div>
+      <div class="layer-grid" id="baseOptions"></div>
+    </section>
+
+    <section class="layer-group">
+      <div class="layer-title"><span>02 / ACCENT THEME</span><p>สี identity และเส้นเน้น — แยกจากพื้นหลังอวกาศ</p></div>
+      <div class="layer-grid" id="accentOptions"></div>
+    </section>
+
+    <section class="layer-group">
+      <div class="layer-title"><span>03 / BACKGROUND</span><p>บรรยากาศด้านหลัง — 9 ฉากคอสมิก เปลี่ยนได้โดยไม่เปลี่ยน Accent Theme</p></div>
+      <section class="cr-grid" id="crGrid" aria-label="ตัวเลือก Background"></section>
+      <div class="settings background-settings">
+        <div class="card field">
+          <label>ความเข้มบรรยากาศ <b id="vArt">100%</b></label>
+          <input type="range" id="setArt" min="0" max="100" value="100" step="5">
+        </div>
+      </div>
+    </section>
+
+    <div class="page-head" style="margin-top:8px">
+      <div>
+        <h1 style="font-size:16px">04–05 / Card Material <em>+</em> Frame</h1>
+        <p>ปรับวัสดุการ์ดและโครงสร้างกรอบแยกจาก Dark Base, Accent Theme และ Background</p>
+      </div>
+    </div>
+
+    <section class="settings">
+      <div class="card field">
+        <label>มุมโค้งการ์ด <b id="vRadius">12px</b></label>
+        <input type="range" id="setRadius" min="0" max="24" value="12" step="1">
+      </div>
+      <div class="card field">
+        <label>เรืองแสงรอบการ์ด <b id="vGlow">26px</b></label>
+        <input type="range" id="setGlow" min="0" max="48" value="26" step="2">
+      </div>
+      <div class="card field">
+        <label>ความหนาเส้นกรอบ <b id="vBorder">1px</b></label>
+        <input type="range" id="setBorder" min="1" max="4" value="1" step="1">
+      </div>
+      <div class="card field">
+        <label>ความยาวติ่งมุม <b id="vTick">18px</b></label>
+        <input type="range" id="setTick" min="8" max="36" value="18" step="2">
+      </div>
+      <div class="card field">
+        <label>รูปแบบกรอบการ์ด</label>
+        <div class="seg" id="setFrame">
+          <button type="button" data-frame="ticks" aria-pressed="true">ติ่งมุม</button>
+          <button type="button" data-frame="double" aria-pressed="false">เส้นคู่</button>
+          <button type="button" data-frame="rails" aria-pressed="false">รางคู่</button>
+          <button type="button" data-frame="bracket" aria-pressed="false">วงเล็บ</button>
+        </div>
+      </div>
+      <div class="card field">
+        <label>พื้นผิวการ์ด</label>
+        <div class="seg" id="setCard">
+          <button type="button" data-card="gradient" aria-pressed="true">ไล่สี</button>
+          <button type="button" data-card="glass" aria-pressed="false">แก้ว</button>
+          <button type="button" data-card="carbon" aria-pressed="false">Carbon</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer-group">
+      <div class="layer-title"><span>06 / STATE</span><p>สีความหมายของสถานะระบบ ไม่ปะปนกับสี accent</p></div>
+      <div class="card state-picker">
+        <div class="seg" id="setStates">
+          <button type="button" data-states="signal" aria-pressed="true">Signal · เขียว/เหลือง/แดง/ฟ้า</button>
+          <button type="button" data-states="cool" aria-pressed="false">Cool · มิ้นต์/ทอง/คอรัล/น้ำเงิน</button>
+          <button type="button" data-states="arcade" aria-pressed="false">Arcade · เขียว/ส้ม/ชมพู/ม่วง</button>
+        </div>
+        <div class="state-swatches" id="stateSwatches"></div>
+      </div>
+    </section>
+
+    <div class="page-head" style="margin-top:8px">
+      <div>
+        <h1 style="font-size:16px">07 / Button Lab</h1>
+        <p>รูปทรงและเอฟเฟกต์ปุ่มเป็นชุดควบคุมแยกต่างหาก ไม่ผูกกับ Accent หรือ State</p>
+      </div>
+    </div>
+
+    <section class="settings">
+      <div class="card field">
+        <label>รูปทรงปุ่ม</label>
+        <input type="range" id="setButtonRadius" min="0" max="28" value="8" step="1" aria-label="ปรับความโค้งของปุ่ม">
+        <div class="field-hint">ความโค้ง <b id="vButtonRadius">8px</b></div>
+      </div>
+      <div class="card field">
+        <label>แสงเรืองปุ่ม <b id="vButtonGlow">12px</b></label>
+        <input type="range" id="setButtonGlow" min="0" max="32" value="12" step="2">
+      </div>
+      <div class="card field">
+        <label>แบบปุ่ม</label>
+        <div class="seg" id="setButtons">
+          <button type="button" data-buttons="gradient" aria-pressed="true">ไล่สี</button>
+          <button type="button" data-buttons="outline" aria-pressed="false">นีออน</button>
+          <button type="button" data-buttons="glass" aria-pressed="false">แก้ว</button>
+          <button type="button" data-buttons="cut" aria-pressed="false">ตัดมุม</button>
+        </div>
+      </div>
+      <div class="card button-preview">
+          <div class="label">BUTTON PREVIEW · DISPLAY ONLY</div>
+          <div class="button-samples">
+          <button class="sample-primary" type="button" disabled aria-label="ตัวอย่างปุ่มยืนยันออเดอร์ ไม่ได้เรียกคำสั่งจริง">ยืนยันออเดอร์</button>
+          <button class="sample-secondary" type="button" disabled aria-label="ตัวอย่างปุ่มดูรายละเอียด ไม่ได้เปิดข้อมูลจริง">ดูรายละเอียด</button>
+          <button class="sample-icon" type="button" disabled aria-label="ตัวอย่างปุ่มตั้งค่า ไม่ได้เรียกคำสั่งจริง">✦</button>
+          </div>
+          <p>ตัวอย่างรูปลักษณ์เท่านั้น — ไม่ได้เรียก action หรือบันทึกข้อมูล</p>
+      </div>
+    </section>
+
+    <section class="card export">
+      <div class="export-head">
+        <div>
+          <h2>ส่งออกหน้าตา — ธีม + กรอบ + ปุ่ม</h2>
+          <p id="exportName">Event Horizon · CSS variables พร้อมวางใน GlobalThemeRuntime</p>
+        </div>
+        <div class="export-actions">
+          <button class="use-btn" type="button" id="copyCss">คัดลอก CSS</button>
+          <button class="use-btn" type="button" id="downloadCss">ดาวน์โหลด .css</button>
+          <button class="use-btn" type="button" id="copyPreset">คัดลอก JSON</button>
+          <button class="use-btn" type="button" id="downloadPreset">ดาวน์โหลด .json</button>
+        </div>
+      </div>
+      <pre id="exportCss"></pre>
+      <div class="steps">
+        <div><b>STEP 01</b>วาง CSS ที่ส่งออก; ตอนโหลดหน้าให้ runtime ตั้ง <code>data-base</code>, <code>data-accent</code>, <code>data-background</code>, <code>data-card</code>, <code>data-frame</code>, <code>data-buttons</code> และ <code>data-states</code> บน root</div>
+        <div><b>STEP 02</b>map หกชั้นเข้าระบบเดิม: Dark Base / Accent Theme / Background / Card Material / Frame / State — Background เลือกผ่าน <code>app_backgrounds</code> แยกจาก Accent</div>
+        <div><b>STEP 03</b>เก็บ selected IDs และค่า radius, glow, border, tick, button settings ใน <code>app_themes</code> / <code>app_customization_selections</code> แล้วโหลดตอนบูต</div>
+      </div>
+    </section>
+
+    <div class="toolbar" style="margin-top:4px">
+      <p style="font-size:11.5px;color:var(--muted);line-height:1.9">
+        ปรับได้ทั้งรูปแบบกรอบการ์ด (ติ่งมุม / เส้นคู่ / รางคู่ / วงเล็บ) และทรงปุ่ม (ไล่สี / นีออน / แก้ว / ตัดมุม)
+        ธีมที่เลือกจะถูกจำไว้ และใช้กับหน้า Order Control ทันที
+      </p>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

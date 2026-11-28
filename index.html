@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="th" data-theme="horizon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB STORE — Order Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="art" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="glow-a"></div>
+  <div class="glow-b"></div>
+  <div class="shape hole"></div>
+  <div class="shape streaks"></div>
+  <div class="shape milky"></div>
+  <div class="shape grid"></div>
+  <div class="shape rain"></div>
+  <div class="shape rings"><i></i><i></i><i></i></div>
+  <div class="shape sun"></div>
+  <div class="shape tunnel"></div>
+</div>
+
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="mark"></span>
+      <span><b>BB STORE</b><small>ORDER CONTROL</small></span>
+    </a>
+
+    <nav class="theme-strip" id="themeStrip" aria-label="เลือกบรรยากาศพื้นหลัง"></nav>
+
+    <span class="spacer"></span>
+    <div class="clock" id="clock">16:22<span>:03</span></div>
+    <a class="ghost-link" href="control-room.html">Control Room →</a>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <div class="group">OPERATIONS</div>
+      <a class="active" href="index.html">Order Control <span>263</span></a>
+      <a href="#" data-noop>Stock Ledger <span>48</span></a>
+      <a href="#" data-noop>Bills <span>31</span></a>
+      <a href="#" data-noop>Parcels <span>14</span></a>
+      <div class="group">INBOX</div>
+      <a href="#" data-noop>Mobile Inbox <span>6</span></a>
+      <a href="#" data-noop>Slip Review <span>6</span></a>
+      <div class="group">APPEARANCE</div>
+      <a href="control-room.html">Theme Control Room <span>9</span></a>
+      <div class="foot">ROUND 16:00<br>BRANCH · CENTRAL-VISUAL</div>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Order Control <em>/</em> 28 พ.ย. 2569</h1>
+          <p>รอบจัดส่ง 16:00 · สลิปผ่าน 16:12:55 (กสิกรไทย · Ref 0931)</p>
+          <p class="demo-note">DEMO · ใช้ข้อมูลตัวอย่าง — การกดยืนยันยังไม่บันทึกออเดอร์จริง</p>
+        </div>
+        <span class="badge-theme" id="backgroundBadge">BACKGROUND · EVENT HORIZON</span>
+      </div>
+
+      <section class="kpis" aria-label="ตัวชี้วัด">
+        <div class="card kpi"><label>ออเดอร์ทั้งหมด</label><b id="kpiTotal">263</b><em>+18 จากรอบก่อน</em></div>
+        <div class="card kpi"><label>จัดส่งแล้ว</label><b id="kpiShipped">14</b><em>พร้อมปิดรอบ</em></div>
+        <div class="card kpi"><label>ยอด COD</label><b id="kpiCod">112,290<small>฿</small></b><em>รอโอนเข้าระบบ</em></div>
+        <div class="card kpi"><label>รอตรวจสลิป</label><b id="kpiPending">6</b><em>รออนุมัติภายใน 17:00</em></div>
+      </section>
+
+      <div class="toolbar">
+        <div class="search"><input id="search" type="search" placeholder="ค้นหาเลขออเดอร์ หรือชื่อลูกค้า" autocomplete="off"></div>
+        <div class="filters" id="filters">
+          <button aria-pressed="true" data-status="all">ทั้งหมด</button>
+          <button aria-pressed="false" data-status="verified">ยืนยัน</button>
+          <button aria-pressed="false" data-status="pending">รอตรวจสลิป</button>
+          <button aria-pressed="false" data-status="shipped">จัดส่งแล้ว</button>
+        </div>
+      </div>
+
+      <section class="workspace">
+        <div class="card panel">
+          <div class="panel-head"><h2>รายการออเดอร์</h2><span id="rowCount">5 รายการ</span></div>
+          <div class="rows" id="rows" role="listbox" aria-label="รายการออเดอร์"></div>
+        </div>
+
+        <div class="card panel">
+          <div class="panel-head"><h2>รายละเอียดออเดอร์</h2><span id="detailId">ORD-161255</span></div>
+          <div class="detail" id="detail"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

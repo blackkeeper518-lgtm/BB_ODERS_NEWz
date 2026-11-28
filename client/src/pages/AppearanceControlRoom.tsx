@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Check, Copy, ExternalLink, Layers3, Palette, RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGlobalThemeRuntime } from "@/contexts/GlobalThemeRuntime";
-import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, type AppearanceLayer } from "@/lib/appearance-control";
+import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, type AppearanceLayer, type AppearanceSettings } from "@/lib/appearance-control";
 
 const LAYERS: Array<{ key: AppearanceLayer; number: string; title: string; subtitle: string }> = [
   { key: "base", number: "01", title: "DARK BASE", subtitle: "พื้นโครงสร้างกลางของเว็บ" },
@@ -15,6 +15,13 @@ const LAYERS: Array<{ key: AppearanceLayer; number: string; title: string; subti
   { key: "button", number: "07", title: "BUTTON LAB", subtitle: "รูปทรงและเอฟเฟกต์ปุ่ม" },
 ];
 
+const COSMIC_PRESETS: Array<{ key: string; name: string; description: string; settings: AppearanceSettings }> = [
+  { key: "signature", name: "Cosmic Signature", description: "Event Horizon · Glass · Corner HUD", settings: { base: "deep-space", accent: "theme-driven", background: "event-horizon", card: "glass", frame: "corner-bracket", state: "signal", button: "gradient" } },
+  { key: "neon-rain", name: "Neon Rain Lab", description: "Neon Rain · Double Line · Cool State", settings: { base: "balanced-dark", accent: "accent-led", background: "neon-rain", card: "glass", frame: "double-line", state: "cool", button: "cut" } },
+  { key: "orbital-hud", name: "Orbital HUD", description: "Orbital Rings · Solid Surface · Outline", settings: { base: "deep-space", accent: "primary-led", background: "orbital-rings", card: "solid-surface", frame: "corner-bracket", state: "cool", button: "outline" } },
+  { key: "clean-ops", name: "Clean Operations", description: "Flat Clean · Minimal Rail · อ่านข้อมูลง่าย", settings: { base: "soft-contrast", accent: "theme-driven", background: "flat-clean", card: "solid-surface", frame: "minimal-rail", state: "signal", button: "outline" } },
+];
+
 function swatchColor(theme: { primary: string; accent: string; bg: string }) {
   return { background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})`, boxShadow: `0 0 18px color-mix(in srgb, ${theme.primary} 30%, transparent)` };
 }
@@ -24,6 +31,11 @@ export default function AppearanceControlRoom() {
   const backgroundOptions = useMemo(() => backgrounds.length ? backgrounds.map(item => ({ key: item.backgroundKey, name: item.name, description: item.description })) : APPEARANCE_OPTIONS.background, [backgrounds]);
   const activeOptions = useMemo(() => Object.fromEntries(LAYERS.map(layer => [layer.key, (layer.key === "background" ? backgroundOptions : APPEARANCE_OPTIONS[layer.key]).find(item => item.key === appearance[layer.key])])), [appearance, backgroundOptions]);
   const exportPayload = JSON.stringify({ theme: theme.themeKey, appearance }, null, 2);
+  const activePreset = COSMIC_PRESETS.find(preset => (Object.keys(preset.settings) as AppearanceLayer[]).every(layer => preset.settings[layer] === appearance[layer]));
+
+  function applyPreset(settings: AppearanceSettings) {
+    (Object.keys(settings) as AppearanceLayer[]).forEach(layer => selectAppearance(layer, settings[layer]));
+  }
 
   function copyPreset() {
     void navigator.clipboard?.writeText(exportPayload);
@@ -38,6 +50,8 @@ export default function AppearanceControlRoom() {
     </header>
 
     <section className="appearance-theme-bar rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/60">ACTIVE THEME CATALOG</p><h2 className="mt-1 text-sm font-semibold">เลือกสีจริงจาก app_themes</h2></div><span className="rounded-full border border-emerald-300/20 bg-emerald-400/[.06] px-3 py-1 text-[10px] text-emerald-200">{connected ? "เชื่อม ROOM 04" : "ใช้ค่าที่จำไว้"}</span></div><div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{themes.map(item => <button type="button" key={item.themeKey} onClick={() => selectTheme(item)} className={`appearance-theme-option ${item.themeKey === theme.themeKey ? "is-active" : ""}`}><span className="appearance-swatch" style={swatchColor(item)} /><span className="min-w-0 text-left"><b className="block truncate text-xs">{item.name}</b><small className="block truncate text-[10px] text-white/45">{item.themeKey}</small></span>{item.themeKey === theme.themeKey ? <Check className="ml-auto h-4 w-4" /> : null}</button>)}</div></section>
+
+    <section className="appearance-presets rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/60">COSMIC PRESETS · NON-DESTRUCTIVE</p><h2 className="mt-1 text-sm font-semibold">ชุดผสมสำเร็จจาก BB Cosmic</h2><p className="mt-1 text-[11px] text-white/45">เปลี่ยนเฉพาะ 7 appearance layers — ธีมจริงจาก ROOM 04 ยังไม่ถูกเปลี่ยน</p></div><span className="rounded-full border border-fuchsia-300/20 bg-fuchsia-400/[.06] px-3 py-1 text-[10px] text-fuchsia-100">{activePreset?.name || "CUSTOM MIX"}</span></div><div className="cosmic-preset-grid mt-3">{COSMIC_PRESETS.map(preset => <button type="button" key={preset.key} onClick={() => applyPreset(preset.settings)} className={`cosmic-preset ${activePreset?.key === preset.key ? "is-active" : ""}`}><span className="cosmic-preset-art" data-preset={preset.key} /><span className="min-w-0 text-left"><strong>{preset.name}</strong><small>{preset.description}</small></span>{activePreset?.key === preset.key ? <Check className="ml-auto h-4 w-4 shrink-0" /> : <Sparkles className="ml-auto h-4 w-4 shrink-0 opacity-45" />}</button>)}</div></section>
 
     {LAYERS.map(layer => <section key={layer.key} className="appearance-layer"><div className="appearance-layer-heading"><div><span>{layer.number} / {layer.title}</span><p>{layer.subtitle}</p></div><b>{activeOptions[layer.key]?.name}</b></div><div className="appearance-option-grid">{(layer.key === "background" ? backgroundOptions : APPEARANCE_OPTIONS[layer.key]).map(option => <button type="button" key={option.key} onClick={() => selectAppearance(layer.key, option.key)} className={`appearance-option ${appearance[layer.key] === option.key ? "is-active" : ""}`}><span className="appearance-option-mark" /> <span className="min-w-0 text-left"><strong>{option.name}</strong><small>{option.description}</small></span>{appearance[layer.key] === option.key ? <Check className="ml-auto h-4 w-4 shrink-0" /> : null}</button>)}</div></section>)}
 

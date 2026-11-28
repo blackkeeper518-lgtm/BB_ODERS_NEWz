@@ -2490,3 +2490,8 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   .global-theme-runtime[data-background-animation] .order-control-room::before,
   .global-theme-runtime[data-background-animation] .appearance-control-room::before { animation: none !important; }
 }
+
+/* The old full-shell scan border competed with the Cosmic scene. Keep the
+   shell clean; cards and intentional frames still own their own borders. */
+.global-theme-runtime .dashboard-shell::before { display: none !important; }
+.global-theme-runtime .dashboard-shell::after { opacity: .035; z-index: 0; }

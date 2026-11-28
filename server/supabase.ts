@@ -66,7 +66,7 @@ const PROJECT_TABLES: Record<SupabaseProject, ReadonlySet<string>> = {
   ]),
   vault: new Set([
     "🛒product_master", "inventory", "product_aliases", "product_map_master",
-    "app_chat_frames", "app_customization_selections", "app_sounds", "app_themes",
+    "app_backgrounds", "app_chat_frames", "app_customization_selections", "app_sounds", "app_themes",
     "sales_script_cards", "thailand_address_master",
   ]),
   chat: new Set([
@@ -252,6 +252,7 @@ const PROJECT_CONNECTION_CHECKS: Partial<Record<SupabaseProject, Array<{ table: 
     { table: "🛒product_master", label: "Product Catalog" },
     { table: "thailand_address_master", label: "Thai Address Master" },
     { table: "sales_script_cards", label: "Sales Script Cards" },
+    { table: "app_backgrounds", label: "Cosmic Backgrounds" },
     { table: "app_themes", label: "Themes" },
     { table: "app_chat_frames", label: "Chat Frames" },
     { table: "app_sounds", label: "Sounds" },

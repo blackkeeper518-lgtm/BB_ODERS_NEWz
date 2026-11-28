@@ -5,6 +5,15 @@ export const APPEARANCE_SCOPE_KEY = "global";
 
 export type AppearanceLayer = "base" | "accent" | "background" | "card" | "frame" | "state" | "button";
 export type AppearanceSettings = Record<AppearanceLayer, string>;
+export type BackgroundScene = {
+  backgroundKey: string;
+  name: string;
+  description: string;
+  sceneType: string;
+  sceneConfig: Record<string, unknown>;
+  animationProfile: string;
+  motionEnabled: boolean;
+};
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
   base: "balanced-dark",
@@ -30,6 +39,12 @@ export const APPEARANCE_OPTIONS: Record<AppearanceLayer, Array<{ key: string; na
   background: [
     { key: "ambient-soft", name: "Ambient Soft", description: "แสงพื้นหลังอ่อน วางบน root ชั้นเดียว ไม่ล้น panel" },
     { key: "ambient-corners", name: "Ambient Corners", description: "แสงสองมุมแบบ control room โดยไม่สร้าง hard edge" },
+    { key: "event-horizon", name: "Event Horizon", description: "ดาวและ glow แบบฉากหลักจาก BB Cosmic" },
+    { key: "star-vault", name: "Star Vault", description: "ดาวหนาแน่นและการเคลื่อนตัวช้า" },
+    { key: "neon-rain", name: "Neon Rain", description: "เส้นฝนดิจิทัลพร้อม animation แบบควบคุมได้" },
+    { key: "orbital-rings", name: "Orbital Rings", description: "วงแหวนโคจรแบบ HUD" },
+    { key: "cosmic-tunnel", name: "Cosmic Tunnel", description: "อุโมงค์แสงด้านหลังสำหรับ control room" },
+    { key: "grid-vault", name: "Grid Vault", description: "กริดนิ่งคม ลดสิ่งรบกวนรอบการ์ด" },
     { key: "flat-clean", name: "Flat Clean", description: "พื้นเรียบ ไม่มีแสงตกกระทบขอบการ์ด" },
   ],
   card: [

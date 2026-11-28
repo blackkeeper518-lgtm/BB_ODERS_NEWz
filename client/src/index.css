@@ -2445,3 +2445,48 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .global-theme-runtime[data-appearance-background="flat-clean"] .singto-cyber-edge { background-image: none !important; }.global-theme-runtime[data-appearance-background="ambient-soft"] .singto-cyber-edge { background-image: radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--global-primary) 11%, transparent), transparent 34rem), radial-gradient(ellipse at 92% 10%, color-mix(in srgb, var(--global-accent) 9%, transparent), transparent 30rem) !important; }.global-theme-runtime[data-appearance-background="ambient-corners"] .singto-cyber-edge { background-image: radial-gradient(ellipse at 8% 4%, color-mix(in srgb, var(--global-primary) 16%, transparent), transparent 36rem), radial-gradient(ellipse at 94% 8%, color-mix(in srgb, var(--global-accent) 13%, transparent), transparent 32rem) !important; }
 .global-theme-runtime[data-appearance-card="solid-surface"] .order-control-room .neon-card,.global-theme-runtime[data-appearance-card="solid-surface"] .order-control-room .order-list-card,.global-theme-runtime[data-appearance-card="solid-surface"] .order-control-room .order-detail-card { background-image: none !important; background-color: var(--global-surface) !important; }.global-theme-runtime[data-appearance-card="glass"] .order-control-room .neon-card,.global-theme-runtime[data-appearance-card="glass"] .order-control-room .order-list-card,.global-theme-runtime[data-appearance-card="glass"] .order-control-room .order-detail-card { background-color: color-mix(in srgb, var(--global-surface) 66%, transparent) !important; backdrop-filter: blur(14px); }
 @media (max-width: 700px) { .global-theme-runtime .appearance-control-room .appearance-layer-heading { align-items: flex-start; flex-direction: column; }.global-theme-runtime .appearance-control-room .appearance-demo-top { flex-direction: column; } }
+
+/* COSMIC BACKGROUND CATALOG · renderer is scoped away from Mobile Inbox. */
+.global-theme-runtime[data-background-animation="star-drift"] .order-control-room::before,
+.global-theme-runtime[data-background-animation="star-drift-slow"] .order-control-room::before,
+.global-theme-runtime[data-background-animation="star-drift"] .appearance-control-room::before,
+.global-theme-runtime[data-background-animation="star-drift-slow"] .appearance-control-room::before {
+  content: ""; position: absolute; z-index: -1; inset: -3rem; pointer-events: none; opacity: .22;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--global-text) 82%, transparent) 0 1px, transparent 1.5px), radial-gradient(circle, color-mix(in srgb, var(--global-accent) 74%, transparent) 0 1px, transparent 1.6px);
+  background-position: 14px 24px, 86px 118px; background-size: 137px 151px, 211px 193px;
+  animation: bb-background-star-drift 28s linear infinite;
+}
+.global-theme-runtime[data-background-animation="rain-fall"] .order-control-room::before,
+.global-theme-runtime[data-background-animation="rain-fall"] .appearance-control-room::before {
+  content: ""; position: absolute; z-index: -1; inset: -2rem; pointer-events: none; opacity: .16;
+  background-image: repeating-linear-gradient(112deg, transparent 0 26px, color-mix(in srgb, var(--global-accent) 42%, transparent) 27px, transparent 28px 54px);
+  background-size: 90px 180px; animation: bb-background-rain 3.6s linear infinite;
+}
+.global-theme-runtime[data-background-animation="rings-spin"] .order-control-room::before,
+.global-theme-runtime[data-background-animation="rings-spin"] .appearance-control-room::before {
+  content: ""; position: absolute; z-index: -1; width: min(72vw, 680px); height: min(72vw, 680px); left: 50%; top: 18%; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--global-accent) 18%, transparent); border-radius: 50%;
+  box-shadow: 0 0 0 38px color-mix(in srgb, var(--global-primary) 8%, transparent), 0 0 0 76px color-mix(in srgb, var(--global-accent) 5%, transparent);
+  transform: translate(-50%, -50%) rotate(0deg); animation: bb-background-rings 24s linear infinite;
+}
+.global-theme-runtime[data-background-animation="tunnel-breathe"] .order-control-room::before,
+.global-theme-runtime[data-background-animation="tunnel-breathe"] .appearance-control-room::before {
+  content: ""; position: absolute; z-index: -1; inset: -2rem; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 35%, transparent 0 18%, color-mix(in srgb, var(--global-primary) 10%, transparent) 38%, transparent 68%);
+  animation: bb-background-tunnel 7s ease-in-out infinite;
+}
+.global-theme-runtime[data-background-animation="grid-pulse"] .order-control-room::before,
+.global-theme-runtime[data-background-animation="grid-pulse"] .appearance-control-room::before {
+  content: ""; position: absolute; z-index: -1; inset: -2rem; pointer-events: none; opacity: .14;
+  background-image: linear-gradient(color-mix(in srgb, var(--global-accent) 35%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--global-accent) 35%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px; mask-image: linear-gradient(to bottom, #000, transparent 82%); animation: bb-background-grid 8s ease-in-out infinite;
+}
+@keyframes bb-background-star-drift { to { background-position: -30px 56px, 48px 164px; } }
+@keyframes bb-background-rain { to { background-position: 90px 180px; } }
+@keyframes bb-background-rings { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes bb-background-tunnel { 0%, 100% { transform: scale(.96); opacity: .55; } 50% { transform: scale(1.05); opacity: 1; } }
+@keyframes bb-background-grid { 0%, 100% { opacity: .08; } 50% { opacity: .22; } }
+@media (prefers-reduced-motion: reduce) {
+  .global-theme-runtime[data-background-animation] .order-control-room::before,
+  .global-theme-runtime[data-background-animation] .appearance-control-room::before { animation: none !important; }
+}

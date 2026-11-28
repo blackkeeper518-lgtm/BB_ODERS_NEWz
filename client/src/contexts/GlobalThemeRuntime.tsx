@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/canonical";
 import { refreshServerProjectStatus } from "@/lib/server-project-client";
 import { CYBER_THEME_PRESETS, DEFAULT_CYBER_THEME, type CyberTheme } from "@/lib/theme-lab";
-import { APPEARANCE_APP_KEY, APPEARANCE_SCOPE_KEY, DEFAULT_APPEARANCE, readAppearanceSettings, saveAppearanceSettings, type AppearanceLayer, type AppearanceSettings } from "@/lib/appearance-control";
+import { APPEARANCE_APP_KEY, APPEARANCE_SCOPE_KEY, DEFAULT_APPEARANCE, readAppearanceSettings, saveAppearanceSettings, type AppearanceLayer, type AppearanceSettings, type BackgroundScene } from "@/lib/appearance-control";
 
 const GLOBAL_THEME_KEY = "st-bb-global-theme-key-v1";
 const GLOBAL_THEME_EVENT = "st-bb-global-theme-change";
@@ -30,6 +30,17 @@ type GlobalThemeRow = {
   sort_order?: number;
 };
 
+type BackgroundRow = {
+  background_key?: string;
+  name?: string;
+  description?: string;
+  scene_type?: string;
+  scene_config?: Record<string, unknown>;
+  animation_profile?: string;
+  motion_enabled?: boolean;
+  sort_order?: number;
+};
+
 export type GlobalTheme = CyberTheme & {
   themeKey: string;
   description: string;
@@ -48,6 +59,7 @@ type GlobalThemeContextValue = {
   selectTheme: (theme: GlobalTheme) => void;
   refreshThemes: () => Promise<void>;
   appearance: AppearanceSettings;
+  backgrounds: BackgroundScene[];
   selectAppearance: (layer: AppearanceLayer, key: string) => void;
 };
 
@@ -84,6 +96,18 @@ function fallbackTheme(): GlobalTheme {
   return fromRow({ theme_key: "local-default", name: DEFAULT_CYBER_THEME.name, background_color: DEFAULT_CYBER_THEME.bg, surface_color: DEFAULT_CYBER_THEME.surface, primary_color: DEFAULT_CYBER_THEME.primary, accent_color: DEFAULT_CYBER_THEME.accent }, 0);
 }
 
+function fromBackgroundRow(row: BackgroundRow, index: number): BackgroundScene {
+  return {
+    backgroundKey: String(row.background_key || `background-${String(index + 1).padStart(3, "0")}`),
+    name: String(row.name || "Cosmic Background"),
+    description: String(row.description || ""),
+    sceneType: String(row.scene_type || "cosmic"),
+    sceneConfig: row.scene_config && typeof row.scene_config === "object" ? row.scene_config : {},
+    animationProfile: String(row.animation_profile || "none"),
+    motionEnabled: row.motion_enabled !== false,
+  };
+}
+
 export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) {
   const [themes, setThemes] = useState<GlobalTheme[]>(() => [fallbackTheme()]);
   const [activeKey, setActiveKey] = useState(() => {
@@ -92,8 +116,9 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
   const [appearance, setAppearance] = useState<AppearanceSettings>(() => readAppearanceSettings());
+  const [backgrounds, setBackgrounds] = useState<BackgroundScene[]>([]);
 
-  const persistSelection = async (assetType: "theme" | "other", assetKey: string) => {
+  const persistSelection = async (assetType: "theme" | "background" | "other", assetKey: string) => {
     try {
       const api = getSupabase("vault");
       if (!api) return;
@@ -117,9 +142,16 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
       const next = rows.map(fromRow);
       setThemes(next);
       setConnected(true);
+
+      const backgroundResult = await api.from("app_backgrounds").select("background_key,name,description,scene_type,scene_config,animation_profile,motion_enabled,sort_order").eq("is_enabled", true).order("sort_order", { ascending: true });
+      if (!backgroundResult.error) setBackgrounds((backgroundResult.data ?? []).map((row, index) => fromBackgroundRow(row as BackgroundRow, index)));
+
       const selection = await api.from("app_customization_selections").select("asset_key").eq("app_key", APPEARANCE_APP_KEY).eq("scope_key", APPEARANCE_SCOPE_KEY).eq("asset_type", "theme").eq("is_active", true).maybeSingle();
       const selectedFromRoom = String(selection.data?.asset_key || "");
       setActiveKey(current => next.some(item => item.themeKey === selectedFromRoom) ? selectedFromRoom : next.some(item => item.themeKey === current) ? current : next[0].themeKey);
+      const backgroundSelection = await api.from("app_customization_selections").select("asset_key").eq("app_key", APPEARANCE_APP_KEY).eq("scope_key", APPEARANCE_SCOPE_KEY).eq("asset_type", "background").eq("is_active", true).maybeSingle();
+      const selectedBackground = String(backgroundSelection.data?.asset_key || "");
+      if (selectedBackground) setAppearance(current => ({ ...current, background: selectedBackground }));
       const otherSelection = await api.from("app_customization_selections").select("asset_key").eq("app_key", APPEARANCE_APP_KEY).eq("scope_key", APPEARANCE_SCOPE_KEY).eq("asset_type", "other").eq("is_active", true).maybeSingle();
       if (otherSelection.data?.asset_key) {
         try { const saved = JSON.parse(String(otherSelection.data.asset_key)) as Partial<AppearanceSettings>; const merged = { ...DEFAULT_APPEARANCE, ...saved }; setAppearance(merged); saveAppearanceSettings(merged); } catch { /* keep local selection */ }
@@ -153,7 +185,7 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
   const selectAppearance = (layer: AppearanceLayer, key: string) => {
     const next = { ...appearance, [layer]: key };
     setAppearance(next);
-    try { saveAppearanceSettings(next); void persistSelection("other", JSON.stringify(next)); } catch { /* private mode */ }
+    try { saveAppearanceSettings(next); void persistSelection(layer === "background" ? "background" : "other", layer === "background" ? key : JSON.stringify(next)); } catch { /* private mode */ }
   };
   const style = {
     "--global-bg": theme.bg,
@@ -176,7 +208,7 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
     "--appearance-button": appearance.button,
   } as React.CSSProperties;
 
-  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes, appearance, selectAppearance }}><div className="global-theme-runtime" data-global-theme={theme.themeKey} data-appearance-base={appearance.base} data-appearance-accent={appearance.accent} data-appearance-background={appearance.background} data-appearance-card={appearance.card} data-appearance-frame={appearance.frame} data-appearance-state={appearance.state} data-appearance-button={appearance.button} style={style}>{children}</div></GlobalThemeContext.Provider>;
+  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes, appearance, backgrounds, selectAppearance }}><div className="global-theme-runtime" data-global-theme={theme.themeKey} data-appearance-base={appearance.base} data-appearance-accent={appearance.accent} data-appearance-background={appearance.background} data-appearance-card={appearance.card} data-appearance-frame={appearance.frame} data-appearance-state={appearance.state} data-appearance-button={appearance.button} data-background-animation={backgrounds.find(item => item.backgroundKey === appearance.background)?.animationProfile || "none"} style={style}>{children}</div></GlobalThemeContext.Provider>;
 }
 
 export function useGlobalThemeRuntime() {

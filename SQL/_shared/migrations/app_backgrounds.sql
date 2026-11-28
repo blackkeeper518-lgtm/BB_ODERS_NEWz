@@ -45,6 +45,12 @@ update public.app_backgrounds
 set background_type = coalesce(nullif(background_type, ''), nullif(scene_type, ''), 'cosmic')
 where background_type is null or background_type = '';
 
+-- Older ROOM 04 installs used a narrower CHECK list for background_type and
+-- reject the Cosmic catalog value. Keep the legacy column for compatibility,
+-- but let scene_type be the authoritative validated scene discriminator.
+alter table public.app_backgrounds
+  drop constraint if exists app_backgrounds_background_type_check;
+
 alter table public.app_backgrounds
   alter column background_type set default 'cosmic',
   alter column background_type set not null;

@@ -2128,3 +2128,95 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--global-accent) 38%, transparent), 0 0 var(--global-glow) color-mix(in srgb, var(--global-primary) 20%, transparent) !important;
 }
 .global-theme-runtime[data-global-motion="off"] .dashboard-shell .order-control-room * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+
+/* Shared dashboard navigation: translucent, theme-driven, and visually quiet. */
+.global-theme-runtime .dashboard-shell [data-slot="sidebar"] {
+  background: color-mix(in srgb, var(--global-bg) 62%, transparent) !important;
+  border-right: 1px solid color-mix(in srgb, var(--global-primary) 18%, transparent) !important;
+  box-shadow: 8px 0 28px color-mix(in srgb, #000 18%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(125%) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-inner"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--global-surface) 58%, transparent), color-mix(in srgb, var(--global-bg) 52%, transparent)) !important;
+  border-right: 0 !important;
+  backdrop-filter: blur(18px) saturate(125%) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-header"],
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-content"],
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-footer"] {
+  background: transparent !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-header"] {
+  border-bottom: 1px solid color-mix(in srgb, var(--global-primary) 12%, transparent) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-footer"] {
+  border-top: 1px solid color-mix(in srgb, var(--global-primary) 12%, transparent) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-menu-button"] {
+  border: 1px solid transparent !important;
+  color: color-mix(in srgb, var(--global-text) 78%, var(--global-text-muted)) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-menu-button"]:hover {
+  border-color: color-mix(in srgb, var(--global-primary) 18%, transparent) !important;
+  background: color-mix(in srgb, var(--global-primary) 9%, transparent) !important;
+  color: var(--global-text) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-menu-button"][data-active="true"] {
+  border-color: color-mix(in srgb, var(--global-primary) 32%, transparent) !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--global-primary) 17%, transparent), color-mix(in srgb, var(--global-accent) 7%, transparent)) !important;
+  color: var(--global-text) !important;
+  box-shadow: inset 2px 0 0 var(--global-primary), 0 0 18px color-mix(in srgb, var(--global-primary) 8%, transparent) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-menu-button"] svg {
+  color: color-mix(in srgb, var(--global-text-muted) 84%, var(--global-primary)) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-menu-button"][data-active="true"] svg {
+  color: var(--global-primary) !important;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--global-primary) 45%, transparent));
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-trigger"],
+.global-theme-runtime .dashboard-shell [aria-label="เปิดหรือปิดเมนู"] {
+  border: 1px solid color-mix(in srgb, var(--global-primary) 18%, transparent) !important;
+  background: color-mix(in srgb, var(--global-surface) 36%, transparent) !important;
+  color: var(--global-text-muted) !important;
+}
+.global-theme-runtime .dashboard-shell [aria-label="เปิดหรือปิดเมนู"]:hover,
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-trigger"]:hover {
+  border-color: color-mix(in srgb, var(--global-primary) 42%, transparent) !important;
+  background: color-mix(in srgb, var(--global-primary) 12%, transparent) !important;
+  color: var(--global-text) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-inset"] {
+  background: color-mix(in srgb, var(--global-bg) 78%, transparent) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-inset"] > main {
+  background: transparent !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-inset"] > div[class*="mx-4"][class*="mt-3"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--global-surface) 58%, transparent), color-mix(in srgb, var(--global-bg) 48%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--global-primary) 16%, transparent) !important;
+  color: color-mix(in srgb, var(--global-text) 76%, var(--global-text-muted)) !important;
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 12%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(125%) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-inset"] > div[class*="mx-4"][class*="mt-3"] [class*="text-amber-"],
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-inset"] > div[class*="mx-4"][class*="mt-3"] [class*="text-orange-"] {
+  color: var(--global-text) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-inset"] > div[class*="mx-4"][class*="mt-3"] button[class*="bg-cyan-"] {
+  border-color: color-mix(in srgb, var(--global-primary) 22%, transparent) !important;
+  background: color-mix(in srgb, var(--global-primary) 8%, transparent) !important;
+  color: var(--global-text) !important;
+  box-shadow: none !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-inset"] > div[class*="mx-4"][class*="mt-3"] button[class*="bg-cyan-"]:hover {
+  border-color: color-mix(in srgb, var(--global-primary) 42%, transparent) !important;
+  background: color-mix(in srgb, var(--global-primary) 14%, transparent) !important;
+}
+.global-theme-runtime .dashboard-shell [data-slot="sidebar-inset"] > div[class*="sticky"][class*="top-0"] {
+  background: color-mix(in srgb, var(--global-bg) 64%, transparent) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--global-primary) 16%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(125%) !important;
+}

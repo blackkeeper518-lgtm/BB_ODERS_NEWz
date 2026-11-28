@@ -26,6 +26,7 @@ import OrderEditor from "./pages/OrderEditor";
 import ScriptAtelier from "./pages/ScriptAtelier";
 import MobileInbox from "./pages/MobileInbox";
 import LineChat from "./pages/LineChat";
+import AppearanceControlRoom from "./pages/AppearanceControlRoom";
 import { GlobalThemeRuntime } from "./contexts/GlobalThemeRuntime";
 import { useEffect } from "react";
 
@@ -46,6 +47,8 @@ function Router() {
     <Route path="/secret-gallery/images"><SecretGallery /></Route>
     <Route path="/secret-gallery"><SecretGallery /></Route>
     <Route path="/mobile-inbox"><MobileInbox /></Route>
+    <Route path="/appearance-control"><Shell><AppearanceControlRoom /></Shell></Route>
+    <Route path="/control-room"><Shell><AppearanceControlRoom /></Shell></Route>
     <Route path="/orders"><Shell><OrderControl /></Shell></Route>
     <Route path="/order-editor"><Shell><OrderEditor /></Shell></Route>
     <Route path="/script-atelier"><Shell><ScriptAtelier /></Shell></Route>

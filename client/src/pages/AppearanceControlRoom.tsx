@@ -1,0 +1,47 @@
+import { useMemo } from "react";
+import { Link } from "wouter";
+import { Check, Copy, ExternalLink, Layers3, Palette, RotateCcw, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useGlobalThemeRuntime } from "@/contexts/GlobalThemeRuntime";
+import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, type AppearanceLayer } from "@/lib/appearance-control";
+
+const LAYERS: Array<{ key: AppearanceLayer; number: string; title: string; subtitle: string }> = [
+  { key: "base", number: "01", title: "DARK BASE", subtitle: "พื้นโครงสร้างกลางของเว็บ" },
+  { key: "accent", number: "02", title: "ACCENT THEME", subtitle: "เส้น identity จากธีม ROOM 04" },
+  { key: "background", number: "03", title: "BACKGROUND", subtitle: "บรรยากาศวางบน root ชั้นเดียว" },
+  { key: "card", number: "04", title: "CARD MATERIAL", subtitle: "วัสดุ panel และการ์ด" },
+  { key: "frame", number: "05", title: "FRAME", subtitle: "โครงขอบ ไม่ใช่พื้นหลัง" },
+  { key: "state", number: "06", title: "STATE", subtitle: "สีความหมายของสถานะ" },
+  { key: "button", number: "07", title: "BUTTON LAB", subtitle: "รูปทรงและเอฟเฟกต์ปุ่ม" },
+];
+
+function swatchColor(theme: { primary: string; accent: string; bg: string }) {
+  return { background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})`, boxShadow: `0 0 18px color-mix(in srgb, ${theme.primary} 30%, transparent)` };
+}
+
+export default function AppearanceControlRoom() {
+  const { theme, themes, appearance, selectTheme, selectAppearance, connected } = useGlobalThemeRuntime();
+  const activeOptions = useMemo(() => Object.fromEntries(LAYERS.map(layer => [layer.key, APPEARANCE_OPTIONS[layer.key].find(item => item.key === appearance[layer.key])])), [appearance]);
+  const exportPayload = JSON.stringify({ theme: theme.themeKey, appearance }, null, 2);
+
+  function copyPreset() {
+    void navigator.clipboard?.writeText(exportPayload);
+  }
+
+  return <div className="appearance-control-room min-h-full space-y-5 pb-8 text-white">
+    <header className="appearance-hero overflow-hidden rounded-3xl border p-5 sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-5">
+        <div className="max-w-3xl"><div className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.28em] text-cyan-200/70"><Layers3 className="h-4 w-4" /> BB STORE · APPEARANCE CONTROL ROOM</div><h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">แต่งหน้าตาเว็บจากห้องเดียว</h1><p className="mt-3 text-sm leading-6 text-white/60">ปรับพื้น, accent, background, card, frame, state และ button แยกกันได้ทันที โดยไม่แตะข้อมูลออเดอร์ และไม่แตะ Mobile Inbox</p></div>
+        <div className="rounded-2xl border border-cyan-300/20 bg-black/20 px-4 py-3 text-right"><span className="block text-[9px] uppercase tracking-[.2em] text-cyan-200/50">SOURCE OF TRUTH</span><strong className="font-mono text-xs text-cyan-100">{connected ? "SUPABASE · ROOM 04" : "LOCAL FALLBACK"}</strong><span className="mt-1 block text-[10px] text-white/40">{theme.name} · {themes.length} themes</span></div>
+      </div>
+    </header>
+
+    <section className="appearance-theme-bar rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/60">ACTIVE THEME CATALOG</p><h2 className="mt-1 text-sm font-semibold">เลือกสีจริงจาก app_themes</h2></div><span className="rounded-full border border-emerald-300/20 bg-emerald-400/[.06] px-3 py-1 text-[10px] text-emerald-200">{connected ? "เชื่อม ROOM 04" : "ใช้ค่าที่จำไว้"}</span></div><div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{themes.map(item => <button type="button" key={item.themeKey} onClick={() => selectTheme(item)} className={`appearance-theme-option ${item.themeKey === theme.themeKey ? "is-active" : ""}`}><span className="appearance-swatch" style={swatchColor(item)} /><span className="min-w-0 text-left"><b className="block truncate text-xs">{item.name}</b><small className="block truncate text-[10px] text-white/45">{item.themeKey}</small></span>{item.themeKey === theme.themeKey ? <Check className="ml-auto h-4 w-4" /> : null}</button>)}</div></section>
+
+    {LAYERS.map(layer => <section key={layer.key} className="appearance-layer"><div className="appearance-layer-heading"><div><span>{layer.number} / {layer.title}</span><p>{layer.subtitle}</p></div><b>{activeOptions[layer.key]?.name}</b></div><div className="appearance-option-grid">{APPEARANCE_OPTIONS[layer.key].map(option => <button type="button" key={option.key} onClick={() => selectAppearance(layer.key, option.key)} className={`appearance-option ${appearance[layer.key] === option.key ? "is-active" : ""}`}><span className="appearance-option-mark" /> <span className="min-w-0 text-left"><strong>{option.name}</strong><small>{option.description}</small></span>{appearance[layer.key] === option.key ? <Check className="ml-auto h-4 w-4 shrink-0" /> : null}</button>)}</div></section>)}
+
+    <section className="appearance-preview rounded-3xl border p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/60">LIVE PREVIEW · NON-DESTRUCTIVE</p><h2 className="mt-1 text-base font-semibold">หน้าตาตัวอย่างจากค่าที่เลือก</h2></div><div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={() => { (Object.keys(DEFAULT_APPEARANCE) as AppearanceLayer[]).forEach(layer => selectAppearance(layer, DEFAULT_APPEARANCE[layer])); }} className="border-white/15 text-white/70"><RotateCcw className="mr-2 h-3.5 w-3.5" />คืนค่าเลเยอร์</Button><Button type="button" variant="outline" onClick={copyPreset} className="border-cyan-300/25 text-cyan-100"><Copy className="mr-2 h-3.5 w-3.5" />คัดลอก preset</Button></div></div><div className="appearance-demo mt-4"><div className="appearance-demo-top"><span className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> ORDER CONTROL · LIVE</span><span>{activeOptions.background?.name}</span></div><div className="grid gap-3 md:grid-cols-[1.1fr_.9fr]"><article className="appearance-demo-card"><div className="flex items-center justify-between"><span className="text-[10px] uppercase tracking-[.18em] text-white/50">ORDER STREAM</span><span className="appearance-demo-status">READY</span></div><strong className="mt-6 block text-2xl">263</strong><span className="text-xs text-white/50">ออเดอร์ทั้งหมด · {activeOptions.card?.name}</span><div className="mt-5 flex flex-wrap gap-2"><button type="button" className="appearance-demo-primary">ยืนยันออเดอร์</button><button type="button" className="appearance-demo-secondary">ดูรายละเอียด</button></div></article><article className="appearance-demo-card"><div className="flex items-center gap-2 text-xs"><span className="appearance-demo-avatar" style={swatchColor(theme)}><Palette className="h-4 w-4" /></span><span><b className="block">{theme.name}</b><small className="text-white/45">{activeOptions.frame?.name} · {activeOptions.state?.name}</small></span></div><p className="mt-5 text-sm leading-6 text-white/65">พื้นหลังอยู่ระดับหน้า ส่วนการ์ดทำหน้าที่เป็น surface เท่านั้น จึงไม่เกิดแถบสีตัดติด sidebar</p></article></div></div></section>
+
+    <section className="appearance-footer rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs leading-5 text-white/50">ค่าที่เลือกจะจำไว้ทันทีและพยายามบันทึกลง <code className="text-cyan-200">app_customization_selections</code> ของ ROOM 04 · Mobile Inbox ถูกแยกออกจากชุดแต่งนี้</p><div className="flex gap-2"><Link href="/orders"><Button type="button" variant="outline" className="border-white/15 text-white/70">กลับ Order Control</Button></Link><Link href="/secret-gallery"><Button type="button" variant="outline" className="border-cyan-300/25 text-cyan-100"><ExternalLink className="mr-2 h-3.5 w-3.5" />จัดการ catalog</Button></Link></div></div></section>
+  </div>;
+}

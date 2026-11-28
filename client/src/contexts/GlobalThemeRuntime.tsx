@@ -64,7 +64,11 @@ type GlobalThemeContextValue = {
 };
 
 const GlobalThemeContext = createContext<GlobalThemeContextValue | null>(null);
-const validHex = (value: unknown, fallback: string) => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+const validColor = (value: unknown, fallback: string) => {
+  if (typeof value !== "string") return fallback;
+  const color = value.trim();
+  return /^(#[0-9a-f]{3,4}|#[0-9a-f]{6}|#[0-9a-f]{8}|(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color)\([^\n]+\))$/i.test(color) ? color : fallback;
+};
 const numberValue = (value: unknown, fallback: number) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 
 function fromRow(row: GlobalThemeRow, index: number): GlobalTheme {
@@ -75,12 +79,12 @@ function fromRow(row: GlobalThemeRow, index: number): GlobalTheme {
     themeKey: String(row.theme_key || `theme-${String(index + 1).padStart(3, "0")}`),
     name: String(row.name || fallback.name),
     description: String(row.description || ""),
-    bg: validHex(row.background_color, fallback.bg),
-    surface: validHex(row.surface_color, fallback.surface),
-    primary: validHex(row.primary_color, fallback.primary),
-    accent: validHex(row.accent_color, fallback.accent),
-    textPrimary: validHex(row.text_primary_color, "#ffffff"),
-    textSecondary: validHex(row.text_secondary_color, "#c9bfd2"),
+    bg: validColor(row.background_color, fallback.bg),
+    surface: validColor(row.surface_color, fallback.surface),
+    primary: validColor(row.primary_color, fallback.primary),
+    accent: validColor(row.accent_color, fallback.accent),
+    textPrimary: validColor(row.text_primary_color, "#ffffff"),
+    textSecondary: validColor(row.text_secondary_color, "#c9bfd2"),
     fontBody: String(row.font_body || "Noto Sans Thai"),
     fontHeading: String(row.font_heading || "Chakra Petch"),
     graphicUrl: String(row.graphic_url || ""),

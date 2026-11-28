@@ -208,7 +208,7 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
     "--appearance-button": appearance.button,
   } as React.CSSProperties;
 
-  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes, appearance, backgrounds, selectAppearance }}><div className="global-theme-runtime" data-global-theme={theme.themeKey} data-appearance-base={appearance.base} data-appearance-accent={appearance.accent} data-appearance-background={appearance.background} data-appearance-card={appearance.card} data-appearance-frame={appearance.frame} data-appearance-state={appearance.state} data-appearance-button={appearance.button} data-background-animation={backgrounds.find(item => item.backgroundKey === appearance.background)?.animationProfile || "none"} style={style}>{children}</div></GlobalThemeContext.Provider>;
+  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes, appearance, backgrounds, selectAppearance }}><div className="global-theme-runtime" data-global-theme={theme.themeKey} data-global-border={theme.border} data-global-button={theme.button} data-global-motion={theme.motion ? "on" : "off"} data-appearance-base={appearance.base} data-appearance-accent={appearance.accent} data-appearance-background={appearance.background} data-appearance-card={appearance.card} data-appearance-frame={appearance.frame} data-appearance-state={appearance.state} data-appearance-button={appearance.button} data-background-animation={backgrounds.find(item => item.backgroundKey === appearance.background)?.animationProfile || "none"} style={style}>{children}</div></GlobalThemeContext.Provider>;
 }
 
 export function useGlobalThemeRuntime() {

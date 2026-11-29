@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import DashboardLayout from "./components/DashboardLayout";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import OrderControl from "./pages/OrderControl";
+import OrderControlPreview from "./pages/OrderControlPreview";
 import ChatHub from "./pages/ChatHub";
 import OrderPerformance from "./pages/OrderPerformance";
 import StockRoom from "./pages/StockRoom";
@@ -51,6 +52,7 @@ function Router() {
     <Route path="/appearance-control"><Shell><AppearanceControlRoom /></Shell></Route>
     <Route path="/control-room"><Shell><AppearanceControlRoom /></Shell></Route>
     <Route path="/orders"><Shell><OrderControl /></Shell></Route>
+    <Route path="/orders-preview"><Shell><OrderControlPreview /></Shell></Route>
     <Route path="/order-editor"><Shell><OrderEditor /></Shell></Route>
     <Route path="/script-atelier"><Shell><ScriptAtelier /></Shell></Route>
     <Route path="/parcel-mapping"><Shell><ParcelMapping /></Shell></Route>

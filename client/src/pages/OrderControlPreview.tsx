@@ -605,14 +605,6 @@ export default function OrderControlPreview() {
           <Button
             type="button"
             variant="outline"
-            onClick={() => setSearchPanelOpen(true)}
-          >
-            <Search className="mr-2 h-4 w-4" />
-            ค้นหาข้ามระบบ
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
             onClick={() => void query.refetch()}
             disabled={isRefreshing}
           >
@@ -984,8 +976,10 @@ export default function OrderControlPreview() {
           <div className="bb-search-sheet-body">
             <div className="bb-search-marquee bb-search-marquee-top" aria-hidden="true">
               <div className="bb-search-marquee-track">
-                <span>✦ SEARCH SIGNAL · PHONE · ORDER · PARCEL · CHAT · TELEGRAM · </span>
-                <span>✦ SEARCH SIGNAL · PHONE · ORDER · PARCEL · CHAT · TELEGRAM · </span>
+                <span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span>
+                <span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span>
+                <span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span>
+                <span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span>
               </div>
             </div>
             <div className="bb-order-search">
@@ -998,8 +992,10 @@ export default function OrderControlPreview() {
             </div>
             <div className="bb-search-marquee bb-search-marquee-bottom" aria-hidden="true">
               <div className="bb-search-marquee-track">
-                <span>· HERMES ARCHIVE ✦ LIVE LOOKUP · CROSS ROOM TRACE ✦ </span>
-                <span>· HERMES ARCHIVE ✦ LIVE LOOKUP · CROSS ROOM TRACE ✦ </span>
+                <span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span>
+                <span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span>
+                <span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span>
+                <span>DΛRKSIDE SYSTEM · ORDER SIGNAL · LIVE TRACE · </span>
               </div>
             </div>
             <p className="bb-search-summary">
@@ -1009,19 +1005,13 @@ export default function OrderControlPreview() {
               · พัสดุ {trackingRows.length} · แชท {matchingChatThreads.length} ·
               Telegram {telegramTraceRows.length}
             </p>
-            <div className="bb-search-counters">
-              <ThemeInfo
-                label="PARADOX · CHANGE HISTORY"
-                value={`${paradoxQuery.data?.length ?? 0} รายการ`}
-              />
-              <ThemeInfo
-                label="BLACKBOX · THANATOS"
-                value={`${blackboxQuery.data?.length ?? 0} รายการ`}
-              />
-              <ThemeInfo
-                label="PARCEL · TRACKING"
-                value={`${trackingRows.length} รายการ`}
-              />
+            <div className="bb-search-route-grid">
+              <SearchRouteCard label="01 · ORDER CONTROL · HERMES" count={query.data?.orders?.length ?? 0} detail="ออเดอร์ต้นทางหลัก" tone="cyan" />
+              <SearchRouteCard label="02 · CHANGE HISTORY · PARADOX" count={paradoxQuery.data?.length ?? 0} detail="ประวัติการเปลี่ยนแปลง" tone="violet" />
+              <SearchRouteCard label="03 · BLACKBOX · THANATOS" count={blackboxQuery.data?.length ?? 0} detail="audit และเหตุการณ์สำคัญ" tone="pink" />
+              <SearchRouteCard label="04 · CHAT · MESSENGER" count={matchingChatThreads.length} detail="ห้องแชทที่จับคู่ได้" tone="lime" />
+              <SearchRouteCard label="05 · PARCEL · TRACKING" count={trackingRows.length} detail="เลขพัสดุที่ค้นพบ" tone="blue" />
+              <SearchRouteCard label="06 · TELEGRAM · PIONEER / GENESIS" count={telegramTraceRows.length} detail="คิวและประวัติส่งแล้ว" tone="amber" />
             </div>
             {trackingRows.slice(0, 12).map((row: any, index: number) => (
               <div
@@ -1054,6 +1044,30 @@ function ThemeInfo({ label, value }: { label: string; value: unknown }) {
     </div>
   );
 }
+
+function SearchRouteCard({
+  label,
+  count,
+  detail,
+  tone,
+}: {
+  label: string;
+  count: number;
+  detail: string;
+  tone: string;
+}) {
+  return (
+    <article className={`bb-search-route-card is-${tone}`}>
+      <div className="bb-search-route-card-head">
+        <span>{label}</span>
+        <b>{count} รายการ</b>
+      </div>
+      <strong>{count}</strong>
+      <small>{detail}</small>
+    </article>
+  );
+}
+
 function ThemeMetric({
   icon: Icon,
   label,

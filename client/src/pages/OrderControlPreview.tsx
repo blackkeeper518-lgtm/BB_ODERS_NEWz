@@ -694,6 +694,11 @@ export default function OrderControlPreview() {
           value={money(totalCod)}
         />
         <ThemeMetric
+          icon={WalletCards}
+          label="COD วันนี้"
+          value={money(todayCod)}
+        />
+        <ThemeMetric
           icon={CheckCircle2}
           label="ส่งแล้ว"
           value={sentOrders.length}

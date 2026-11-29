@@ -23,8 +23,8 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 
 /* Global cyberpunk migration layer: keeps the existing business logic and swaps visual tokens everywhere. */
 .singto-cyber-edge { position:relative; isolation:isolate; display:flex; width:100%; min-width:0; min-height:100%; height:100dvh; overflow:hidden; }
-.singto-cyber-edge::before { content:""; position:absolute; inset:0; pointer-events:none; border:1px solid transparent; border-radius:inherit; background:linear-gradient(90deg,transparent,rgba(168,140,255,.58),rgba(102,217,232,.56),transparent) border-box; background-size:200% 100%; animation:cyber-edge-scan 4s linear infinite; -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; z-index:20; }
-.singto-cyber-edge::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(102,217,232,.028) 4px); z-index:19; }
+.singto-cyber-edge::before { content:""; position:absolute; inset:0; pointer-events:none; border:1px solid transparent; border-radius:inherit; background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--global-primary, #a88cff) 58%,transparent),color-mix(in srgb,var(--global-accent, #66d9e8) 56%,transparent),transparent) border-box; background-size:200% 100%; animation:cyber-edge-scan 4s linear infinite; -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; z-index:20; }
+.singto-cyber-edge::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,color-mix(in srgb,var(--global-accent, #66d9e8) 3%,transparent) 4px); z-index:19; }
 @keyframes cyber-edge-scan { from { background-position:0 50%; } to { background-position:200% 50%; } }
 [class*="bg-[#09070d]"],[class*="bg-[#090706]"] { background:#0a0612 !important; }
 [class*="bg-[#0d0a12]"],[class*="bg-[#100b08]"],[class*="bg-[#100c19]"],[class*="bg-[#160e08]"] { background:rgba(18,8,31,.94) !important; }
@@ -302,24 +302,10 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 @media (max-width:640px) { .script-atelier-hero h1 { font-size:2rem; } .script-search { min-width:100%; } .script-dropzone { flex-wrap:wrap; } }
 
 
-/* DARKSIDE COSMIC SUITE · shared visual language for Orders + System Manual */
-:root {
-  --darkside-deep: #08040f;
-  --darkside-panel: #13091f;
-  --darkside-violet: #ad5cff;
-  --darkside-magenta: #ff4fc8;
-  --darkside-lilac: #f0d8ff;
-}
-
-.singto-cyber-edge::before {
-  background: linear-gradient(90deg, transparent, rgba(255, 76, 197, .88), rgba(170, 83, 255, .92), rgba(255, 76, 197, .88), transparent) border-box;
-}
-.singto-cyber-edge::after {
-  background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(226, 94, 239, .035) 4px);
-}
+/* Shared shell accents read the active theme; room-specific presentation owns its own cards. */
 .singto-cyber-edge [data-active="true"] {
-  background: linear-gradient(90deg, rgba(255, 72, 199, .17), rgba(151, 77, 255, .13)) !important;
-  box-shadow: inset 2px 0 #ff53cb, 0 0 18px rgba(190, 67, 255, .13) !important;
+  background: linear-gradient(90deg, color-mix(in srgb,var(--global-primary, #a88cff) 17%,transparent), color-mix(in srgb,var(--global-accent, #66d9e8) 13%,transparent)) !important;
+  box-shadow: inset 2px 0 var(--global-primary, #a88cff), 0 0 18px color-mix(in srgb,var(--global-primary, #a88cff) 13%,transparent) !important;
 }
 
 .order-manual-bridge {
@@ -2279,3 +2265,16 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .global-theme-runtime .bb-search-sheet { width:min(760px,100vw); background:var(--bb-bg); color:var(--bb-text); }.global-theme-runtime .bb-search-sheet-body { display:grid; gap:.8rem; overflow:auto; padding:1rem; }.global-theme-runtime .bb-search-summary { color:var(--bb-muted); font-size:11px; }.global-theme-runtime .bb-search-result { display:grid; gap:.25rem; border:1px solid color-mix(in srgb,var(--bb-primary) 28%,transparent); border-radius:.65rem; padding:.7rem; background:color-mix(in srgb,var(--bb-surface) 85%,var(--bb-bg)); }.global-theme-runtime .bb-search-result strong { color:var(--bb-accent); font:600 12px var(--global-font-heading),system-ui,sans-serif; }.global-theme-runtime .bb-search-result span { color:var(--bb-muted); font-size:10px; }.global-theme-runtime .bb-search-result a { color:var(--bb-accent); font-size:10px; }
 @media (max-width:1100px) { .global-theme-runtime .bb-order-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }.global-theme-runtime .bb-order-workbench { grid-template-columns:1fr; } }
 @media (max-width:700px) { .global-theme-runtime .bb-order-room { padding:.65rem; }.global-theme-runtime .bb-order-hero { align-items:stretch; flex-direction:column; }.global-theme-runtime .bb-order-clock { min-width:0; }.global-theme-runtime .bb-order-toolbar { grid-template-columns:1fr; }.global-theme-runtime .bb-order-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }.global-theme-runtime .bb-order-alert { align-items:flex-start; flex-direction:column; }.global-theme-runtime .bb-order-detail-grid,.global-theme-runtime .bb-search-counters { grid-template-columns:1fr; } }
+
+/* CENTRAL FRAME CONTRACT · one shell frame, fully driven by theme + Appearance Control. */
+.global-theme-runtime .singto-cyber-edge::before {
+  border-radius: var(--global-radius, 12px);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--global-primary) 58%, transparent), color-mix(in srgb, var(--global-accent) 56%, transparent), transparent) border-box;
+  box-shadow: 0 0 var(--global-glow, 18px) color-mix(in srgb, var(--global-primary) 12%, transparent);
+}
+.global-theme-runtime .singto-cyber-edge::after {
+  background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, color-mix(in srgb, var(--global-accent) 3%, transparent) 4px);
+}
+.global-theme-runtime[data-appearance-frame="minimal-rail"] .singto-cyber-edge::before { opacity: .72; }
+.global-theme-runtime[data-appearance-frame="corner-bracket"] .singto-cyber-edge::before { inset: 8px; border-width: 1px; border-radius: calc(var(--global-radius, 12px) + 4px); opacity: .9; }
+.global-theme-runtime[data-appearance-frame="double-line"] .singto-cyber-edge::before { inset: 4px; border-width: 2px; border-radius: calc(var(--global-radius, 12px) + 2px); opacity: .82; }

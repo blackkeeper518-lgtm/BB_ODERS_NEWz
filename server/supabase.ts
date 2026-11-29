@@ -47,12 +47,9 @@ export function getServerProjectStatus() {
 }
 const PROJECT_TABLES: Record<SupabaseProject, ReadonlySet<string>> = {
   main: new Set([
-    "thailand_address_master", "🌀SINGULARITY_xXx_EXCHANGE", "🌌MULTIVERSE_xXx_NEXUS",
-    "🌍GALACTIC_GATEWAY_TOKEN", "🌟GENESIS_xXx_HISTORY", "💀THANATOS_xXx_DEATH_NOTE",
-    "🔸PARADOX_xXx_EXCHANGE", "🗝️HERMES_ARCHIVE", "🛒product_master",
-    "🛰️PIONEER_xXx_CAPSULE", "🪐ANDROMEDA_xXx_SENT", "🧿BB_xXx_ORDERCONTROL", "product_map_master",
-    "canonical_orders", "canonical_order_items", "🌓VAGABOND_xXx_DISMISS", "📓DEAD_xXx_NOTE",
-    "🦅ROGUE_xXx_SHIPPINGz", "parcels",
+    "🌀SINGULARITY_xXx_EXCHANGE", "🌌MULTIVERSE_xXx_NEXUS", "🌍GALACTIC_GATEWAY_TOKEN",
+    "🌟GENESIS_xXx_HISTORY", "💀THANATOS_xXx_DEATH_NOTE", "🔸PARADOX_xXx_EXCHANGE",
+    "🗝️HERMES_ARCHIVE", "🛒product_master", "🛰️PIONEER_xXx_CAPSULE",
   ]),
   tracking: new Set([
     "parcels", "thailand_address_master", "⛩️VOID_xXx_GATEWAYz", "📓DEAD_xXx_NOTE",
@@ -237,6 +234,10 @@ const PROJECT_CONNECTION_CHECKS: Partial<Record<SupabaseProject, Array<{ table: 
     { table: "🌀SINGULARITY_xXx_EXCHANGE", label: "Order Change History" },
     { table: "🛒product_master", label: "Product Master" },
     { table: "🌍GALACTIC_GATEWAY_TOKEN", label: "Page Tokens (server-only)" },
+    { table: "🌟GENESIS_xXx_HISTORY", label: "Order Genesis History" },
+    { table: "💀THANATOS_xXx_DEATH_NOTE", label: "Order Death Note" },
+    { table: "🔸PARADOX_xXx_EXCHANGE", label: "Order Paradox Exchange" },
+    { table: "🛰️PIONEER_xXx_CAPSULE", label: "Order Pioneer Capsule" },
   ],
   tracking: [
     { table: "parcels", label: "Parcel Lookup" },

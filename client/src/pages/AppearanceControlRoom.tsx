@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useGlobalThemeRuntime } from "@/contexts/GlobalThemeRuntime";
 import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, type AppearanceLayer, type AppearanceSettings } from "@/lib/appearance-control";
 import { CYBER_FRAME_EVENT, CYBER_FRAME_OPTIONS, readCyberFrame, saveCyberFrame } from "@/lib/cyber-frame";
+import { refreshServerProjectStatus, type ServerProjectStatus } from "@/lib/server-project-client";
 
 const LAYERS: Array<{ key: AppearanceLayer; number: string; title: string; subtitle: string }> = [
   { key: "base", number: "01", title: "DARK BASE", subtitle: "พื้นโครงสร้างกลางของเว็บ" },
@@ -30,6 +31,7 @@ function swatchColor(theme: { primary: string; accent: string; bg: string }) {
 export default function AppearanceControlRoom() {
   const { theme, themes, appearance, backgrounds, selectTheme, selectAppearance, connected } = useGlobalThemeRuntime();
   const [chatFrame, setChatFrame] = useState(() => readCyberFrame() || "f03");
+  const [projectStatus, setProjectStatus] = useState<ServerProjectStatus | null>(null);
   const backgroundOptions = useMemo(() => backgrounds.length ? backgrounds.map(item => ({ key: item.backgroundKey, name: item.name, description: item.description })) : APPEARANCE_OPTIONS.background, [backgrounds]);
   const activeOptions = useMemo(() => Object.fromEntries(LAYERS.map(layer => [layer.key, (layer.key === "background" ? backgroundOptions : APPEARANCE_OPTIONS[layer.key]).find(item => item.key === appearance[layer.key])])), [appearance, backgroundOptions]);
   const exportPayload = JSON.stringify({ theme: theme.themeKey, appearance }, null, 2);
@@ -44,6 +46,15 @@ export default function AppearanceControlRoom() {
       window.removeEventListener("storage", syncFrame);
     };
   }, []);
+  useEffect(() => {
+    let active = true;
+    void refreshServerProjectStatus().then(status => {
+      if (active) setProjectStatus(status);
+    }).catch(() => {
+      if (active) setProjectStatus(null);
+    });
+    return () => { active = false; };
+  }, []);
 
   function applyPreset(settings: AppearanceSettings) {
     (Object.keys(settings) as AppearanceLayer[]).forEach(layer => selectAppearance(layer, settings[layer]));
@@ -57,7 +68,7 @@ export default function AppearanceControlRoom() {
     <header className="appearance-hero overflow-hidden rounded-3xl border p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="max-w-3xl"><div className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.28em] text-cyan-200/70"><Layers3 className="h-4 w-4" /> BB STORE · APPEARANCE CONTROL ROOM</div><h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">แต่งหน้าตาเว็บจากห้องเดียว</h1><p className="mt-3 text-sm leading-6 text-white/60">ปรับพื้น, accent, background, card, frame, state และ button แยกกันได้ทันที โดยไม่แตะข้อมูลออเดอร์ และไม่แตะ Mobile Inbox</p></div>
-        <div className="rounded-2xl border border-cyan-300/20 bg-black/20 px-4 py-3 text-right"><span className="block text-[9px] uppercase tracking-[.2em] text-cyan-200/50">SOURCE OF TRUTH</span><strong className="font-mono text-xs text-cyan-100">{connected ? "SUPABASE · ROOM 04" : "LOCAL FALLBACK"}</strong><span className="mt-1 block text-[10px] text-white/40">{theme.name} · {themes.length} themes</span></div>
+        <div className="appearance-project-status"><div className="rounded-2xl border border-cyan-300/20 bg-black/20 px-4 py-3 text-right"><span className="block text-[9px] uppercase tracking-[.2em] text-cyan-200/50">SOURCE OF TRUTH</span><strong className="font-mono text-xs text-cyan-100">{connected ? "SUPABASE · ROOM 04" : "LOCAL FALLBACK"}</strong><span className="mt-1 block text-[10px] text-white/40">{theme.name} · {themes.length} themes</span></div><div className="appearance-project-grid">{([ ["order", "ORDER"], ["trackingParcel", "TRACKING / PARCEL"], ["vault", "VAULT"], ["chat", "CHAT"] ] as const).map(([key, label]) => <span key={key} className={projectStatus?.[key] ? "is-online" : "is-offline"}><i />{label}</span>)}</div></div>
       </div>
     </header>
 

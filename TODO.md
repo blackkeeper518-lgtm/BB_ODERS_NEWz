@@ -1,21 +1,48 @@
-# BB STORE Cosmic Appearance System — progress
 
-## Order Control
-- [x] แสดง KPI 4 ช่อง: 263 ออเดอร์, 14 จัดส่งแล้ว, COD 112,290 ฿, รอตรวจสลิป 6; ตารางและรายละเอียดออเดอร์คลิกดูได้
-- [x] ค้นหาและกรองสถานะทั้งหมด / ยืนยัน / รอตรวจสลิป / จัดส่งแล้ว; ลุคเป็นชั้นแยกจากข้อมูลออเดอร์
 
-## Appearance Control Room — หกชั้นแยกจากกัน
-- [x] Dark Base คือโครงสร้างมืดกลางทั้งเว็บ (Black Void / Deep Graphite / Midnight Navy) คุมพื้น panel surface ตัวอักษรและเส้นแบ่ง
-- [x] Accent Theme คือ identity และเส้นเน้น (Ember/Mint, Violet/Cyan, Ice/Gold, Crimson/Steel) เปลี่ยนได้โดยไม่เปลี่ยน Dark Base หรือ Background
-- [x] Background คือบรรยากาศด้านหลัง (Event Horizon, Deep Void, Nebula Drift, Comet Trail, Star Cluster, Neon Rain, Orbital Rings, Solar Corona, Hyperspace Warp) เปลี่ยนได้โดยไม่เปลี่ยน Accent Theme
-- [x] Card Material แยกจาก Base/Accent/Background: Gradient, Glass, Carbon (ทุกแบบยังใช้การไล่สี ไม่ใช้สีพื้นแบน)
-- [x] Frame แยกจากวัสดุการ์ด: Ticks, Double, Rails, Bracket; ปรับ radius, glow, border width และ tick length ได้
-- [x] Button style แยกจาก 6 layer: Gradient, Neon Outline, Glass, Cut Corner; ปรับความโค้งและแสงเรืองได้ พร้อม live button samples
-- [x] State เป็น semantic palette แยกจาก Accent: success / warning / danger / info; มีชุด Signal, Cool, Arcade และใช้กับป้ายสถานะออเดอร์
-- [x] บันทึก layer แยกกันใน localStorage และซิงก์หน้า Order Control ที่เปิดค้างในแท็บอื่นทันทีโดยไม่ reload; การเปลี่ยนหน้าตาไม่แตะข้อมูลออเดอร์
-- [x] ส่งออก CSS รวมค่าทั้งหกชั้นและการตั้งค่ากรอบ/ปุ่ม; ดาวน์โหลดเป็น .css ได้เพื่อเอาไป map เข้ากับ GlobalThemeRuntime / appearance model จริง
-- [x] ส่งออก/ดาวน์โหลด JSON preset ที่ระบุทั้งหก layer IDs, สี State และค่ากรอบ/ปุ่ม; CSS frame export ครบทั้งติ่งมุมสองสีและ card gradient
+# BB STORE Reassembly — next architecture pass
 
-## Mobile reachability and demo clarity
-- [x] บนจอแคบ แถบเลือก Background ยังเลื่อนและกดได้, header ไม่บีบลิงก์, ตัวกรองออเดอร์ห่อบรรทัดได้ และแถวออเดอร์ไม่ล้นจอ
-- [x] ระบุว่าข้อมูลออเดอร์/การอนุมัติเป็น DEMO และปุ่มใน Button Lab เป็นตัวอย่างรูปลักษณ์เท่านั้น ไม่บันทึกหรือเรียกคำสั่งจริง
+## Phase 0 — Contract freeze and room inventory
+- [ ] คง route aliases เดิมทั้งหมด รวม `/control-room`, `/andromeda`, `/vagabond`, `/connect`
+- [ ] คง data contracts ของ `canonical.ts`, n8n parsing/deduplication, `upsert_key`, `order_time_display` และ SENT lifecycle
+- [ ] คง Meta reply payload/lifecycle, LINE adapter และ Telegram queue/write behavior
+- [x] ยืนยันว่า `MobileInbox.tsx` ไม่มี diff ในงาน Appearance รอบล่าสุด
+- [x] สร้าง `plan.md` และแบ่ง room เป็น P0/P1/P2
+
+## Phase 1 — Shared runtime boundary
+- [ ] เพิ่ม room manifest สำหรับ route → room id, data lane, skin id และ shell mode
+- [ ] เพิ่ม `data-room`/`data-skin` บน route root โดยไม่ย้าย query หรือ business logic
+- [ ] แยก semantic tokens และ shared shell rules ออกจาก room-specific selectors
+- [ ] ทำให้ Sidebar, top status bar, universal search และ notifications เป็น shared shell ที่ใช้ token กลาง
+- [ ] สร้าง `/manus-routes.json` ให้สะท้อน route set จริงก่อน production preview
+
+## Phase 2 — P0 room skins
+- [ ] ประกอบ `order-control`: background, hero, metrics, filters, list/detail, ticker, Safety Radar และ buttons จาก `--global-*`
+- [ ] รักษา date cut-off, search, selection, edit, mark SENT และ cross-room universal search เดิม
+- [ ] ประกอบ `telegram` และ sent history โดยไม่เปลี่ยน queue/send/write lifecycle
+- [ ] ประกอบ `parcel-mapping` โดยไม่เปลี่ยน tracking mapping หรือส่งข้อความกลับลูกค้า
+- [ ] ประกอบ `chat-hub` จาก page root/external skin โดยไม่แตะ Mobile Inbox หรือ `components/chat/*`
+
+## Phase 3 — P1/P2 rooms
+- [ ] รวม skin ของ operations: Order Editor, Close Job, Order History, Alert, Blackbox, Stock, LINE
+- [ ] รวม skin ของ supporting views: Order Buckets, Daily Order/Chat Summary, Performance, Mapping Dashboard
+- [ ] แยก Secret Gallery เป็น admin skin โดยไม่ทำ security/vault refactor ปะปนกับ visual work
+- [ ] ปรับ Appearance Control ให้เป็น control plane ของ global shell + room scopes โดย mobile เป็น read-only
+- [ ] ปรับ Home, Script Atelier และ System Manual ให้อยู่ใน admin skin เดียวกัน
+
+## Phase 4 — Legacy strangler migration
+- [ ] หยุดเพิ่ม room-specific rule ใน `index.css`
+- [ ] ย้าย CSS เป็น `styles/tokens.css` และ `styles/skins/*.css` ตาม room boundary
+- [ ] scope generic selectors/keyframes ใน `cyber-frames.css`
+- [ ] ลด `!important` เหลือเฉพาะ overlay/portal boundary ที่จำเป็น
+- [ ] ลบ legacy blocks เฉพาะหลัง room นั้นผ่าน build และ behavior checks
+
+## Delivery checks
+- [ ] `pnpm install --frozen-lockfile`
+- [ ] `pnpm check`
+- [ ] `pnpm test`
+- [ ] `pnpm build`
+- [ ] `git diff --check`
+- [ ] ยืนยัน `test -z "$(git diff -- client/src/pages/MobileInbox.tsx client/src/components/chat)"`
+- [ ] ล้าง `node_modules/` และ `dist/` ก่อน commit
+- [ ] commit/push เป็น phase เล็ก ๆ ไป `origin/main`

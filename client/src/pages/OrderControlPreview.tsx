@@ -982,6 +982,12 @@ export default function OrderControlPreview() {
             </SheetDescription>
           </SheetHeader>
           <div className="bb-search-sheet-body">
+            <div className="bb-search-marquee bb-search-marquee-top" aria-hidden="true">
+              <div className="bb-search-marquee-track">
+                <span>✦ SEARCH SIGNAL · PHONE · ORDER · PARCEL · CHAT · TELEGRAM · </span>
+                <span>✦ SEARCH SIGNAL · PHONE · ORDER · PARCEL · CHAT · TELEGRAM · </span>
+              </div>
+            </div>
             <div className="bb-order-search">
               <Search className="h-4 w-4" />
               <Input
@@ -989,6 +995,12 @@ export default function OrderControlPreview() {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="เบอร์โทร · ชื่อลูกค้า · เลขออเดอร์ · เลขพัสดุ"
               />
+            </div>
+            <div className="bb-search-marquee bb-search-marquee-bottom" aria-hidden="true">
+              <div className="bb-search-marquee-track">
+                <span>· HERMES ARCHIVE ✦ LIVE LOOKUP · CROSS ROOM TRACE ✦ </span>
+                <span>· HERMES ARCHIVE ✦ LIVE LOOKUP · CROSS ROOM TRACE ✦ </span>
+              </div>
             </div>
             <p className="bb-search-summary">
               {query.isFetching

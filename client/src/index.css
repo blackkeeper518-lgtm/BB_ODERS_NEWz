@@ -2233,8 +2233,8 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 
 /* BB ORDER ROOM v2 · layout-only migration with central theme tokens */
 .global-theme-runtime .bb-order-room {
-  --bb-bg: var(--global-bg);
-  --bb-surface: var(--global-surface);
+  --bb-bg: color-mix(in srgb, var(--global-bg) 42%, #030207);
+  --bb-surface: color-mix(in srgb, var(--global-surface) 54%, #0a050d);
   --bb-primary: var(--global-primary);
   --bb-accent: var(--global-accent);
   --bb-text: var(--global-text);
@@ -2242,7 +2242,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   min-height: 100%;
   padding: 1rem;
   color: var(--bb-text);
-  background: radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--bb-primary) 12%, transparent), transparent 34rem), radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--bb-accent) 10%, transparent), transparent 30rem), var(--bb-bg);
+  background: radial-gradient(circle at 88% 0%, color-mix(in srgb, #8b1746 18%, transparent), transparent 30rem), radial-gradient(circle at 8% 72%, color-mix(in srgb, #4b0d2b 15%, transparent), transparent 34rem), radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--bb-primary) 8%, transparent), transparent 34rem), radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--bb-accent) 7%, transparent), transparent 30rem), var(--bb-bg);
   font-family: var(--global-font-body), system-ui, sans-serif;
 }
 .global-theme-runtime .bb-order-room { width: min(100%, 1560px); margin-inline: auto; }

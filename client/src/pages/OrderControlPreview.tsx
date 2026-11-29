@@ -514,11 +514,6 @@ export default function OrderControlPreview() {
     (sum, row) => sum + numeric(row.cod_amount),
     0,
   );
-  const todayCod = todayOrders.reduce(
-    (sum, row) => sum + numeric(row.cod_amount),
-    0,
-  );
-
   useEffect(() => {
     const openSearch = () => setSearchPanelOpen(true);
     window.addEventListener("universal-search-open", openSearch);
@@ -694,19 +689,14 @@ export default function OrderControlPreview() {
           value={money(totalCod)}
         />
         <ThemeMetric
-          icon={WalletCards}
-          label="COD วันนี้"
-          value={money(todayCod)}
-        />
-        <ThemeMetric
           icon={CheckCircle2}
-          label="ส่งแล้ว"
+          label="สรุปยอด COD วันนี้"
           value={sentOrders.length}
         />
-        <ThemeMetric icon={Send} label="ส่งได้" value={sendableOrders.length} />
+        <ThemeMetric icon={Send} label="ส่งแล้ว" value={sendableOrders.length} />
         <ThemeMetric
           icon={XCircle}
-          label="ต้องตรวจ"
+          label="ไม่มีจุดเตือน"
           value={blockedOrders.length}
         />
       </section>

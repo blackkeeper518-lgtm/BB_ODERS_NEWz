@@ -2367,3 +2367,14 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .global-theme-runtime .bb-cyber-frame-host.bb-order-list,
 .global-theme-runtime .bb-cyber-frame-host.bb-order-detail { overflow: hidden; }
 .global-theme-runtime .bb-order-room .bb-cyber-frame-host { outline: none; }
+
+/* ChatHub owns the room-message frame. Keep Vault ornaments inside each bubble
+   so negative insets from decorative frames cannot leak into neighboring panels. */
+.global-theme-runtime .chat-cosmos-shell .chat-bubble-frame {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.global-theme-runtime .chat-cosmos-shell .chat-bubble-frame::before,
+.global-theme-runtime .chat-cosmos-shell .chat-bubble-frame::after {
+  pointer-events: none;
+}

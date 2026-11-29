@@ -604,14 +604,7 @@ export default function OrderControlPreview() {
       </header>
 
       <section className={`bb-order-toolbar bb-theme-panel ${cyberFrameClass}`}>
-        <div className="bb-order-search">
-          <Search className="h-4 w-4" />
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="ค้นหาเบอร์โทร ชื่อลูกค้า เลขออเดอร์ SKU หรือเลขพัสดุ"
-          />
-        </div>
+        <div className="bb-order-toolbar-search" aria-hidden="true" />
         <div className="bb-order-toolbar-actions">
           <Button
             type="button"

@@ -32,6 +32,7 @@ import {
   Check,
   CheckCircle2,
   Clock3,
+  Copy,
   Database,
   Download,
   ExternalLink,
@@ -696,7 +697,7 @@ export default function OrderControlPreview() {
         <ThemeMetric icon={Send} label="ส่งแล้ว" value={sendableOrders.length} />
         <ThemeMetric
           icon={XCircle}
-          label="ไม่มีจุดเตือน"
+          label="รอตรวจสอบ"
           value={blockedOrders.length}
         />
       </section>
@@ -847,9 +848,28 @@ export default function OrderControlPreview() {
                   <strong>{directText(selectedOrder.order_number)}</strong>
                   <p>
                     {directText(selectedOrder.customer_name)} ·{" "}
-                    {directText(selectedOrder.phone)} ·{" "}
                     {directText(selectedOrder.page_name)}
                   </p>
+                  <div className="bb-order-detail-phone">
+                    <span>{directText(selectedOrder.phone)}</span>
+                    <button
+                      type="button"
+                      title="คัดลอกเบอร์โทร"
+                      aria-label="คัดลอกเบอร์โทร"
+                      disabled={!String(selectedOrder.phone ?? "").trim()}
+                      onClick={() => {
+                        const phone = String(selectedOrder.phone ?? "").trim();
+                        if (!phone) return;
+                        void navigator.clipboard.writeText(phone).then(() => {
+                          setCopiedPhone(selectedOrder.upsert_key);
+                          window.setTimeout(() => setCopiedPhone(""), 1200);
+                        });
+                      }}
+                    >
+                      <Copy className="h-3 w-3" />
+                      {copiedPhone === selectedOrder.upsert_key ? "คัดลอกแล้ว" : "คัดลอกเบอร์"}
+                    </button>
+                  </div>
                 </div>
                 <span>
                   <Clock3 className="h-3.5 w-3.5" />

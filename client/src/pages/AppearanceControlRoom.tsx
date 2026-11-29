@@ -1,9 +1,10 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Check, Copy, ExternalLink, Layers3, Palette, RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGlobalThemeRuntime } from "@/contexts/GlobalThemeRuntime";
 import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, type AppearanceLayer, type AppearanceSettings } from "@/lib/appearance-control";
+import { CYBER_FRAME_EVENT, CYBER_FRAME_OPTIONS, readCyberFrame, saveCyberFrame } from "@/lib/cyber-frame";
 
 const LAYERS: Array<{ key: AppearanceLayer; number: string; title: string; subtitle: string }> = [
   { key: "base", number: "01", title: "DARK BASE", subtitle: "พื้นโครงสร้างกลางของเว็บ" },
@@ -28,10 +29,21 @@ function swatchColor(theme: { primary: string; accent: string; bg: string }) {
 
 export default function AppearanceControlRoom() {
   const { theme, themes, appearance, backgrounds, selectTheme, selectAppearance, connected } = useGlobalThemeRuntime();
+  const [chatFrame, setChatFrame] = useState(() => readCyberFrame() || "f03");
   const backgroundOptions = useMemo(() => backgrounds.length ? backgrounds.map(item => ({ key: item.backgroundKey, name: item.name, description: item.description })) : APPEARANCE_OPTIONS.background, [backgrounds]);
   const activeOptions = useMemo(() => Object.fromEntries(LAYERS.map(layer => [layer.key, (layer.key === "background" ? backgroundOptions : APPEARANCE_OPTIONS[layer.key]).find(item => item.key === appearance[layer.key])])), [appearance, backgroundOptions]);
   const exportPayload = JSON.stringify({ theme: theme.themeKey, appearance }, null, 2);
   const activePreset = COSMIC_PRESETS.find(preset => (Object.keys(preset.settings) as AppearanceLayer[]).every(layer => preset.settings[layer] === appearance[layer]));
+
+  useEffect(() => {
+    const syncFrame = () => setChatFrame(readCyberFrame() || "f03");
+    window.addEventListener(CYBER_FRAME_EVENT, syncFrame);
+    window.addEventListener("storage", syncFrame);
+    return () => {
+      window.removeEventListener(CYBER_FRAME_EVENT, syncFrame);
+      window.removeEventListener("storage", syncFrame);
+    };
+  }, []);
 
   function applyPreset(settings: AppearanceSettings) {
     (Object.keys(settings) as AppearanceLayer[]).forEach(layer => selectAppearance(layer, settings[layer]));
@@ -49,7 +61,9 @@ export default function AppearanceControlRoom() {
       </div>
     </header>
 
-    <section className="appearance-theme-bar rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/60">ACTIVE THEME CATALOG</p><h2 className="mt-1 text-sm font-semibold">เลือกสีจริงจาก app_themes</h2></div><span className="rounded-full border border-emerald-300/20 bg-emerald-400/[.06] px-3 py-1 text-[10px] text-emerald-200">{connected ? "เชื่อม ROOM 04" : "ใช้ค่าที่จำไว้"}</span></div><div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{themes.map(item => <button type="button" key={item.themeKey} onClick={() => selectTheme(item)} className={`appearance-theme-option ${item.themeKey === theme.themeKey ? "is-active" : ""}`}><span className="appearance-swatch" style={swatchColor(item)} /><span className="min-w-0 text-left"><b className="block truncate text-xs">{item.name}</b><small className="block truncate text-[10px] text-white/45">{item.themeKey}</small></span>{item.themeKey === theme.themeKey ? <Check className="ml-auto h-4 w-4" /> : null}</button>)}</div></section>
+    <section className="appearance-theme-bar rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/60">ACTIVE THEME CATALOG</p><h2 className="mt-1 text-sm font-semibold">ถาดสีจริงจาก app_themes</h2><p className="mt-1 text-[11px] text-white/45">เลือกชุดสีที่มีอยู่แล้วใน ROOM 04 · ไม่สร้างสีใหม่ทับของเดิม</p></div><span className="rounded-full border border-emerald-300/20 bg-emerald-400/[.06] px-3 py-1 text-[10px] text-emerald-200">{connected ? "เชื่อม ROOM 04" : "ใช้ค่าที่จำไว้"}</span></div><div className="appearance-theme-tray mt-3">{themes.map(item => <button type="button" key={item.themeKey} onClick={() => selectTheme(item)} className={`appearance-theme-option ${item.themeKey === theme.themeKey ? "is-active" : ""}`}><span className="appearance-theme-swatch-stack"><span className="appearance-swatch" style={swatchColor(item)} /><i style={{ background: item.bg }} /><i style={{ background: item.surface }} /><i style={{ background: item.primary }} /><i style={{ background: item.accent }} /></span><span className="min-w-0 text-left"><b className="block truncate text-xs">{item.name}</b><small className="block truncate text-[10px] text-white/45">{item.themeKey}</small><em className="block truncate text-[9px] text-white/30">BG · SURFACE · PRIMARY · ACCENT</em></span>{item.themeKey === theme.themeKey ? <Check className="ml-auto h-4 w-4 shrink-0" /> : null}</button>)}</div></section>
+
+    <section className="appearance-frame-tray rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-fuchsia-200/65">CHAT FRAME CATALOG · ROOM 04</p><h2 className="mt-1 text-sm font-semibold">กรอบแชท</h2><p className="mt-1 text-[11px] text-white/45">เลือกด้วยชื่อตัวหนังสือก่อน · ใช้รหัสกรอบจาก Cyber Frame Vault เดิม</p></div><span className="rounded-full border border-fuchsia-300/20 bg-fuchsia-400/[.06] px-3 py-1 font-mono text-[10px] text-fuchsia-100">{chatFrame.toUpperCase()}</span></div><div className="appearance-frame-list mt-3">{CYBER_FRAME_OPTIONS.map(option => <button type="button" key={option.id} onClick={() => { saveCyberFrame(option.id); setChatFrame(option.id); }} className={`appearance-frame-option ${chatFrame === option.id ? "is-active" : ""}`}><span className="font-mono text-[10px] text-cyan-200/75">{option.id.toUpperCase()}</span><span className="min-w-0 text-left"><strong>{option.name}</strong><small>{option.description}</small></span>{chatFrame === option.id ? <Check className="ml-auto h-4 w-4 shrink-0" /> : null}</button>)}</div></section>
 
     <section className="appearance-presets rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/60">COSMIC PRESETS · NON-DESTRUCTIVE</p><h2 className="mt-1 text-sm font-semibold">ชุดผสมสำเร็จจาก BB Cosmic</h2><p className="mt-1 text-[11px] text-white/45">เปลี่ยนเฉพาะ 7 appearance layers — ธีมจริงจาก ROOM 04 ยังไม่ถูกเปลี่ยน</p></div><span className="rounded-full border border-fuchsia-300/20 bg-fuchsia-400/[.06] px-3 py-1 text-[10px] text-fuchsia-100">{activePreset?.name || "CUSTOM MIX"}</span></div><div className="cosmic-preset-grid mt-3">{COSMIC_PRESETS.map(preset => <button type="button" key={preset.key} onClick={() => applyPreset(preset.settings)} className={`cosmic-preset ${activePreset?.key === preset.key ? "is-active" : ""}`}><span className="cosmic-preset-art" data-preset={preset.key} /><span className="min-w-0 text-left"><strong>{preset.name}</strong><small>{preset.description}</small></span>{activePreset?.key === preset.key ? <Check className="ml-auto h-4 w-4 shrink-0" /> : <Sparkles className="ml-auto h-4 w-4 shrink-0 opacity-45" />}</button>)}</div></section>
 

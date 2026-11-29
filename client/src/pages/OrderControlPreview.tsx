@@ -746,8 +746,10 @@ export default function OrderControlPreview() {
                   <div className="bb-order-item-name">
                     {directText(row.customer_name)}{" "}
                     <span
+                      className="bb-order-phone-copy"
                       role="button"
                       tabIndex={0}
+                      aria-label="คัดลอกเบอร์โทร"
                       onClick={(event) => {
                         event.stopPropagation();
                         const phone = String(row.phone ?? "").trim();
@@ -775,9 +777,12 @@ export default function OrderControlPreview() {
                         }
                       }}
                     >
-                      {copiedPhone === row.upsert_key
-                        ? "คัดลอกแล้ว"
-                        : directText(row.phone)}
+                      {directText(row.phone)}
+                      {copiedPhone === row.upsert_key ? (
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-3 w-3" aria-hidden="true" />
+                      )}
                     </span>
                   </div>
                   <div className="bb-order-item-meta">
@@ -859,7 +864,6 @@ export default function OrderControlPreview() {
                       }}
                     >
                       <Copy className="h-3 w-3" />
-                      {copiedPhone === selectedOrder.upsert_key ? "คัดลอกแล้ว" : "คัดลอกเบอร์"}
                     </button>
                   </div>
                 </div>

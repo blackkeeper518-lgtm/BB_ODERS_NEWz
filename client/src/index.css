@@ -2214,7 +2214,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   background: radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--bb-primary) 12%, transparent), transparent 34rem), radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--bb-accent) 10%, transparent), transparent 30rem), var(--bb-bg);
   font-family: var(--global-font-body), system-ui, sans-serif;
 }
-.global-theme-runtime .bb-theme-panel { border: 1px solid color-mix(in srgb, var(--bb-primary) 32%, transparent); border-radius: var(--global-radius); background: linear-gradient(145deg, color-mix(in srgb, var(--bb-surface) 96%, var(--bb-primary)), color-mix(in srgb, var(--bb-bg) 92%, var(--bb-accent))); box-shadow: 0 16px 38px rgba(0,0,0,.22), 0 0 var(--global-glow) color-mix(in srgb, var(--bb-primary) 10%, transparent); }
+.global-theme-runtime .bb-theme-panel { border: 0; border-radius: var(--global-radius); background: linear-gradient(145deg, color-mix(in srgb, var(--bb-surface) 96%, var(--bb-primary)), color-mix(in srgb, var(--bb-bg) 92%, var(--bb-accent))); box-shadow: 0 16px 38px rgba(0,0,0,.22), 0 0 var(--global-glow) color-mix(in srgb, var(--bb-primary) 10%, transparent); }
 .global-theme-runtime .bb-order-hero { display:flex; align-items:center; justify-content:space-between; gap:1rem; overflow:hidden; padding:clamp(1rem,2vw,1.75rem); }
 .global-theme-runtime .bb-order-hero-copy { min-width:0; }
 .global-theme-runtime .bb-eyebrow { display:flex; align-items:center; gap:.45rem; color:color-mix(in srgb, var(--bb-accent) 74%, #fff); font:600 10px/1.2 var(--global-font-heading),system-ui,sans-serif; letter-spacing:.16em; text-transform:uppercase; }

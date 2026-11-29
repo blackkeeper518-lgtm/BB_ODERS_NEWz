@@ -52,24 +52,21 @@ const PROJECT_TABLES: Record<SupabaseProject, ReadonlySet<string>> = {
     "🗝️HERMES_ARCHIVE", "🛒product_master", "🛰️PIONEER_xXx_CAPSULE",
   ]),
   tracking: new Set([
-    "parcels", "thailand_address_master", "⛩️VOID_xXx_GATEWAYz", "📓DEAD_xXx_NOTE",
-    "🔮SHADOW_xXx_RECALL", "🛒product_master", "🦅ROGUE_xXx_SHIPPINGz",
-    "🧿BB_xXx_ORDERCONTROL", "sales_script_cards", "page_tokens_vault",
+    "page_tokens_vault", "parcels", "thailand_address_master", "⛩️VOID_xXx_GATEWAYz",
+    "📓DEAD_xXx_NOTE", "🛒product_master", "🦅ROGUE_xXx_SHIPPINGz", "🧿BB_xXx_ORDERCONTROL",
   ]),
   parcel: new Set([
-    "parcels", "thailand_address_master", "⛩️VOID_xXx_GATEWAYz", "📓DEAD_xXx_NOTE",
-    "🔮SHADOW_xXx_RECALL", "🛒product_master", "🦅ROGUE_xXx_SHIPPINGz",
-    "🧿BB_xXx_ORDERCONTROL", "sales_script_cards", "page_tokens_vault",
+    "page_tokens_vault", "parcels", "thailand_address_master", "⛩️VOID_xXx_GATEWAYz",
+    "📓DEAD_xXx_NOTE", "🛒product_master", "🦅ROGUE_xXx_SHIPPINGz", "🧿BB_xXx_ORDERCONTROL",
   ]),
   vault: new Set([
-    "🛒product_master", "inventory", "product_aliases", "product_map_master",
     "app_backgrounds", "app_chat_frames", "app_customization_selections", "app_sounds", "app_themes",
-    "sales_script_cards", "thailand_address_master",
+    "app_web_backgrounds", "app_web_customization_selections", "app_web_themes", "appearance_options",
+    "appearance_settings", "chat_product_highlights", "order_deck_customer_scripts", "sales_script_cards",
+    "sound_packs", "thailand_address_master", "🛒product_master",
   ]),
   chat: new Set([
-    CHAT_CUSTOMER_TABLE, CHAT_PAGE_TABLE, CHAT_PAGE_TOKEN_TABLE, "line_channels", "line_messages",
-    "delivery_pre_send_checks", "delivery_red_zone_provinces", "delivery_telegram_urgent_queue",
-    "🌓VAGABOND_xXx_DISMISS", "🏴‍☠️SIRIUS_xXx_CRASH",
+    CHAT_CUSTOMER_TABLE, CHAT_PAGE_TABLE, CHAT_PAGE_TOKEN_TABLE, "🌓VAGABOND_xXx_DISMISS", "🏴‍☠️SIRIUS_xXx_CRASH",
   ]),
 };
 const STAFF_READ_COLUMNS: Record<string, ReadonlySet<string>> = {
@@ -243,6 +240,11 @@ const PROJECT_CONNECTION_CHECKS: Partial<Record<SupabaseProject, Array<{ table: 
     { table: "parcels", label: "Parcel Lookup" },
     { table: "🦅ROGUE_xXx_SHIPPINGz", label: "Tracking Queue" },
     { table: "📓DEAD_xXx_NOTE", label: "Tracking History" },
+    { table: "page_tokens_vault", label: "Page Tokens Vault" },
+    { table: "thailand_address_master", label: "Thai Address Master" },
+    { table: "⛩️VOID_xXx_GATEWAYz", label: "Void Gateway" },
+    { table: "🛒product_master", label: "Product Master" },
+    { table: "🧿BB_xXx_ORDERCONTROL", label: "Order Control Link" },
   ],
   parcel: [
     { table: "parcels", label: "Parcel Lookup" },
@@ -257,11 +259,21 @@ const PROJECT_CONNECTION_CHECKS: Partial<Record<SupabaseProject, Array<{ table: 
     { table: "app_themes", label: "Themes" },
     { table: "app_chat_frames", label: "Chat Frames" },
     { table: "app_sounds", label: "Sounds" },
+    { table: "app_web_backgrounds", label: "Web Backgrounds" },
+    { table: "app_web_customization_selections", label: "Web Customization" },
+    { table: "app_web_themes", label: "Web Themes" },
+    { table: "appearance_options", label: "Appearance Options" },
+    { table: "appearance_settings", label: "Appearance Settings" },
+    { table: "chat_product_highlights", label: "Chat Product Highlights" },
+    { table: "order_deck_customer_scripts", label: "Order Deck Customer Scripts" },
+    { table: "sound_packs", label: "Sound Packs" },
   ],
   chat: [
     { table: CHAT_CUSTOMER_TABLE, label: "Customer Chat History" },
     { table: CHAT_PAGE_TABLE, label: "Page Chat History" },
     { table: CHAT_PAGE_TOKEN_TABLE, label: "Page Tokens (server-only)" },
+    { table: "🌓VAGABOND_xXx_DISMISS", label: "Chat Dismissed Rooms" },
+    { table: "🏴‍☠️SIRIUS_xXx_CRASH", label: "Chat Crash Log" },
   ],
 };
 

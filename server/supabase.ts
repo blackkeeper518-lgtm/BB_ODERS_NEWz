@@ -264,6 +264,13 @@ const PROJECT_CONNECTION_CHECKS: Partial<Record<SupabaseProject, Array<{ table: 
   ],
 };
 
+export function listServerProjectTables(project: SupabaseProject) {
+  return {
+    project: project === "tracking" || project === "parcel" ? "trackingParcel" : project,
+    results: (PROJECT_CONNECTION_CHECKS[project] ?? []).map(({ table, label }) => ({ table, label })),
+  };
+}
+
 export async function checkServerProject(project: "main" | "tracking" | "parcel" | "vault" | "chat") {
   const checks = PROJECT_CONNECTION_CHECKS[project] ?? [];
   const results = await Promise.all(checks.map(async ({ table, label }) => {

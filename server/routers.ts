@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { COOKIE_NAME } from "../shared/const";
 import { sendMetaMessage } from "./meta";
-import { assertChatPageEnabled, canStaffExecuteProjectQuery, canStaffUploadVaultStorage, checkChatConnection, checkServerProject, deleteChatPage, executeProjectQuery, executeVaultStorage, fetchChatMessageRows, fetchChatNotificationRows, fetchChatPages, fetchChatThreadRows, fetchParcelMappingQueue, getServerProjectStatus, lookupParcelByPhone, purgeOldParcels, recordOutgoingChatMessage, saveChatPage, setChatPageAppStatus, setChatPageWebStatus, supabaseDelete, supabaseGet, supabasePatch, supabasePost } from "./supabase";
+import { assertChatPageEnabled, canStaffExecuteProjectQuery, canStaffUploadVaultStorage, checkChatConnection, checkServerProject, deleteChatPage, executeProjectQuery, executeVaultStorage, fetchChatMessageRows, fetchChatNotificationRows, fetchChatPages, fetchChatThreadRows, fetchParcelMappingQueue, getServerProjectStatus, listServerProjectTables, lookupParcelByPhone, purgeOldParcels, recordOutgoingChatMessage, saveChatPage, setChatPageAppStatus, setChatPageWebStatus, supabaseDelete, supabaseGet, supabasePatch, supabasePost } from "./supabase";
 import { checkLineConnection, fetchLineConversations, fetchLineMessages, sendLineText } from "./line";
 import * as db from "./db";
 import { generateOrderSummary } from "./order-summary";
@@ -45,6 +45,7 @@ export const appRouter = router({
 
   projects: router({
     status: publicProcedure.query(() => getServerProjectStatus()),
+    tables: publicProcedure.input(z.object({ project: z.enum(["main", "tracking", "parcel", "vault", "chat"]) })).query(({ input }) => listServerProjectTables(input.project)),
     check: adminProcedure.input(z.object({ project: z.enum(["main", "tracking", "parcel", "vault", "chat"]) })).query(({ input }) => checkServerProject(input.project)),
     parcelLookup: protectedProcedure.input(z.object({ phone: z.string().trim().min(10).max(24) })).mutation(({ input }) => lookupParcelByPhone(input.phone)),
     execute: protectedProcedure.input(z.object({

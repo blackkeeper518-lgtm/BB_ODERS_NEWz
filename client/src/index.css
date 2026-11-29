@@ -2278,3 +2278,23 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .global-theme-runtime[data-appearance-frame="minimal-rail"] .singto-cyber-edge::before { opacity: .72; }
 .global-theme-runtime[data-appearance-frame="corner-bracket"] .singto-cyber-edge::before { inset: 8px; border-width: 1px; border-radius: calc(var(--global-radius, 12px) + 4px); opacity: .9; }
 .global-theme-runtime[data-appearance-frame="double-line"] .singto-cyber-edge::before { inset: 4px; border-width: 2px; border-radius: calc(var(--global-radius, 12px) + 2px); opacity: .82; }
+
+/* Cyber Frame Vault contract for the new Order Control presentation. */
+.global-theme-runtime .bb-cyber-frame-host {
+  --panel: color-mix(in srgb, var(--global-surface) 92%, var(--global-bg));
+  --cyan: var(--global-primary);
+  --pink: var(--global-accent);
+  --purple: color-mix(in srgb, var(--global-primary) 72%, var(--global-accent));
+  --lime: color-mix(in srgb, var(--global-accent) 62%, #b6ff72);
+  --glow: max(.35, calc(var(--global-glow) / 24px));
+  --speed: 1;
+  --radius: var(--global-radius);
+  position: relative;
+  isolation: isolate;
+}
+.global-theme-runtime .bb-cyber-frame-host > * { position: relative; z-index: 3; }
+.global-theme-runtime .bb-cyber-frame-host.bb-order-hero,
+.global-theme-runtime .bb-cyber-frame-host.bb-order-toolbar,
+.global-theme-runtime .bb-cyber-frame-host.bb-order-alert,
+.global-theme-runtime .bb-cyber-frame-host.bb-order-list,
+.global-theme-runtime .bb-cyber-frame-host.bb-order-detail { overflow: visible; }

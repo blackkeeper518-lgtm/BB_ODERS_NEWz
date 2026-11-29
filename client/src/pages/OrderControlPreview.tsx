@@ -47,6 +47,8 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { CYBER_FRAME_EVENT, CYBER_FRAME_OPTIONS, readCyberFrame } from "@/lib/cyber-frame";
+import "@/styles/cyber-frames.css";
 
 type CanonicalOrderRow = Record<string, any> & {
   upsert_key: string;
@@ -281,6 +283,11 @@ export default function OrderControlPreview() {
   );
   const [trackingCopied, setTrackingCopied] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  const [cyberFrame, setCyberFrame] = useState(() => readCyberFrame() || "f03");
+  const activeCyberFrame = CYBER_FRAME_OPTIONS.some((option) => option.id === cyberFrame)
+    ? cyberFrame
+    : "f03";
+  const cyberFrameClass = `bb-cyber-frame-host cyber-frame-${activeCyberFrame}`;
   useEffect(() => {
     const timer = window.setTimeout(() => setQuerySearch(search), 250);
     return () => window.clearTimeout(timer);
@@ -519,6 +526,15 @@ export default function OrderControlPreview() {
       window.removeEventListener("universal-search-open", openSearch);
   }, []);
   useEffect(() => {
+    const refreshFrame = () => setCyberFrame(readCyberFrame() || "f03");
+    window.addEventListener(CYBER_FRAME_EVENT, refreshFrame);
+    window.addEventListener("storage", refreshFrame);
+    return () => {
+      window.removeEventListener(CYBER_FRAME_EVENT, refreshFrame);
+      window.removeEventListener("storage", refreshFrame);
+    };
+  }, []);
+  useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
@@ -544,8 +560,8 @@ export default function OrderControlPreview() {
   }
 
   return (
-    <div className="bb-order-room">
-      <header className="bb-order-hero bb-theme-panel">
+    <div className="bb-order-room" data-cyber-frame={activeCyberFrame}>
+      <header className={`bb-order-hero bb-theme-panel ${cyberFrameClass}`}>
         <div className="bb-order-hero-copy">
           <p className="bb-eyebrow">
             <Database className="h-3.5 w-3.5" /> CENTRAL ORDER DESK · HERMES
@@ -587,7 +603,7 @@ export default function OrderControlPreview() {
         </div>
       </header>
 
-      <section className="bb-order-toolbar bb-theme-panel">
+      <section className={`bb-order-toolbar bb-theme-panel ${cyberFrameClass}`}>
         <div className="bb-order-search">
           <Search className="h-4 w-4" />
           <Input
@@ -698,7 +714,7 @@ export default function OrderControlPreview() {
       </section>
 
       <section
-        className={`bb-order-alert bb-theme-panel ${blockedWarningCount ? "is-danger" : warnedOrderCount ? "is-review" : "is-ok"}`}
+        className={`bb-order-alert bb-theme-panel ${cyberFrameClass} ${blockedWarningCount ? "is-danger" : warnedOrderCount ? "is-review" : "is-ok"}`}
       >
         <div>
           <b>ORDER SAFETY RADAR</b>
@@ -716,7 +732,7 @@ export default function OrderControlPreview() {
       </section>
 
       <div className="bb-order-workbench">
-        <section className="bb-theme-panel bb-order-list">
+        <section className={`bb-theme-panel bb-order-list ${cyberFrameClass}`}>
           <div className="bb-section-heading">
             <div>
               <span className="bb-eyebrow">ORDER STREAM</span>
@@ -826,7 +842,7 @@ export default function OrderControlPreview() {
           </div>
         </section>
 
-        <section className="bb-theme-panel bb-order-detail">
+        <section className={`bb-theme-panel bb-order-detail ${cyberFrameClass}`}>
           <div className="bb-section-heading">
             <div>
               <span className="bb-eyebrow">ORDER DECK · LIVE</span>

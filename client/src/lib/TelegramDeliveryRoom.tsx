@@ -64,9 +64,8 @@ function realTime(row: OrderRow) {
 function displayTime(row: OrderRow | null | undefined) { return isOrderRow(row) ? String(row.order_time_display || "ไม่พบ order_time_display") : "—"; }
 
 function productOf(row: OrderRow) {
-  return evidenceText(row.order_fibo_product) || evidenceText(row.for_packer_st_display) ||
-    evidenceText(row.manus_for_packer) || evidenceText(row.google_for_packer) ||
-    evidenceText(row.packer_tag_display) || evidenceText(row.ST_pack_center);
+  return evidenceText(row.order_fibo_product) || evidenceText(row.display_for_packer) ||
+    evidenceText(row.manus_for_packer);
 }
 
 function evidenceText(value: unknown): string {

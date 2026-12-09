@@ -231,9 +231,7 @@ const HERMES_WEB_ORDER_COLUMNS = [
   "assigned_hashtag",
   "original",
   "orderItems",
-  "for_packer_st_display",
   "sku",
-  "google_for_packer",
   "manus_for_packer",
   "final_order_qty",
   "extracted_text_qty",
@@ -270,12 +268,8 @@ const HERMES_WEB_ORDER_COLUMNS = [
   "node2_tracking_request_event",
   "node2_tracking_request_route_hint",
   "product_items_v5",
-  "product_map_sku_list",
-  "product_map_master_sku_list",
   "order_fibo_product",
-  "packer_tag_display",
-  "final_product",
-  "telegram_product_display",
+  "display_for_packer",
   "telegram_message_web",
   "telegram_change_alert_web",
   "telegram_message",
@@ -332,7 +326,7 @@ const TELEGRAM_WEB_ORDER_COLUMNS = [
   // PIONEER and ANDROMEDA share the operational order number, but ANDROMEDA
   // does not expose the optional order_number_display column.
   "upsert_key", "source_table", "order_time_display", "order_number",
-  "telegram_product_display", "order_fibo_product", "for_packer_st_display", "manus_for_packer", "google_for_packer", "packer_tag_display", "packer_obj",
+  "order_fibo_product", "display_for_packer", "manus_for_packer",
   "address_fibo_selected_clean", "address_display_packer", "full_address", "province", "zipcode", "phone", "extracted_phone",
   "cod_amount", "customer_name", "facebook_name", "page_name", "shipping_carrier", "sku",
   "delivery_state", "delivery_status", "telegram_status", "telegram_sent", "sent_at", "telegram_sent_at",
@@ -379,9 +373,9 @@ const ORDER_NOTIFICATION_COLUMNS = [
   "upsert_key",
   "order_number_display",
   "order_number",
-  "final_product",
   "order_fibo_product",
-  "telegram_product_display",
+  "display_for_packer",
+  "manus_for_packer",
   "order_time_display",
   "order_time",
   "order_time_bkk_iso",
@@ -546,8 +540,7 @@ const GENESIS_HISTORY_COLUMNS = [
   "page_id", "page_name", "threadId", "customer_name", "facebook_name",
   "phone", "extracted_phone", "full_address", "final_address_for_bill",
   "address_display_packer", "addressclean", "province", "zipcode", "sku",
-  "order_fibo_product", "for_packer_st_display", "manus_for_packer",
-  "google_for_packer", "packer_tag_display", "packer_obj", "telegram_product_display",
+  "order_fibo_product", "display_for_packer", "manus_for_packer",
   "telegram_message", "original",
   "cod_amount", "expected_cod", "shipping_carrier", "source_table", "telegram_status",
   "telegram_sent", "sent_at", "telegram_sent_at"
@@ -825,7 +818,7 @@ function chatOrderRow(row: any) {
     customer_name: row.customer_name || row.facebook_name || "",
     phone: row.phone || row.extracted_phone || "",
     full_address: row.full_address || row.final_address_for_bill || row.address_display_packer || "",
-    lab_product_display_text: row.telegram_product_display || row.product_map_primary || row.master_sku || row.sku || "",
+    lab_product_display_text: row.order_fibo_product || row.display_for_packer || row.manus_for_packer || "",
   };
 }
 export function mapChatRowsToThreads(sourceRows: any[]) {

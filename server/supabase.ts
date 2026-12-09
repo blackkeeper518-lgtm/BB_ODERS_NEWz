@@ -608,11 +608,11 @@ function hermesItems(row: Record<string, unknown>): LiveOrderItem[] {
     const parsed = parseObjectArray(value);
     if (parsed.length) return parsed.map(normalizeItem);
   }
-  const product = text(row.telegram_product_display ?? row.product_map_primary ?? row.master_sku ?? row.sku);
+  const product = text(row.order_fibo_product ?? row.display_for_packer ?? row.manus_for_packer);
   if (!product && !row.sku) return [];
   return [normalizeItem({
     sku: row.master_sku ?? row.sku,
-    th_name: row.trusted_product ?? row.final_product ?? row.sku,
+    th_name: row.order_fibo_product ?? row.display_for_packer ?? row.manus_for_packer,
     product_name: product,
     display_for_packer: product,
     quantity: row.final_order_qty ?? row.extracted_text_qty ?? row.qty_display_th,

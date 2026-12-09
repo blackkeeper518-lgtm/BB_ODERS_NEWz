@@ -316,7 +316,9 @@ export default function MobileInbox() {
       setReplyText("");
       setReplyImages([]);
       setNotice("ส่งแล้ว");
-      void Promise.all([messagesQuery.refetch(), threadsQuery.refetch()]);
+      // Keep the mobile room/history stable after Meta accepts the send.
+      // The optimistic bubble is already visible; normal polling reconciles
+      // both queries after the webhook/write-back race settles.
     },
     onError: error => {
       const failedId = optimisticMessageIdRef.current;
@@ -324,7 +326,8 @@ export default function MobileInbox() {
       optimisticMessageIdRef.current = null;
       const message = error.message || "ส่งไม่สำเร็จ";
       setNotice(metaTransientSendNotice(message) ?? message);
-      void Promise.all([messagesQuery.refetch(), threadsQuery.refetch()]);
+      // Keep the existing mobile room list/history visible; normal polling
+      // will reconcile any server-side changes after the failed attempt.
     },
   });
   const generateSummary = trpc.orders.generateSummary.useMutation({

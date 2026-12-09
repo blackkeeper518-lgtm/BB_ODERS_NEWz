@@ -298,7 +298,9 @@ export default function ChatHub() {
       setReplyImages([]);
       setEmojiPickerOpen(false);
       setStickerId("");
-      void Promise.all([messagesQuery.refetch(), threadsQuery.refetch()]);
+      // Keep the current room/history stable after Meta accepts the send.
+      // The optimistic bubble is already visible; normal polling reconciles
+      // both queries after the webhook/write-back race settles.
     },
     onError: error => {
       setDeliveryStatus("failed");
@@ -307,7 +309,8 @@ export default function ChatHub() {
       const failedId = optimisticMessageIdRef.current;
       if (failedId) setOptimisticMessages(current => current.filter(message => message.id !== failedId));
       optimisticMessageIdRef.current = null;
-      void Promise.all([messagesQuery.refetch(), threadsQuery.refetch()]);
+      // Keep the existing room list/history visible after a failed attempt;
+      // the normal polling cycle will recover any server-side changes.
     },
   });
   const generateSummary = trpc.orders.generateSummary.useMutation({ onSuccess: result => { setSummary(result); setSummaryText(""); setReplyText(result.copyText); } });

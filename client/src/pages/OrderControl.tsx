@@ -59,7 +59,7 @@ function truthy(value: unknown) {
 // ROOM1 product fields are the only product display source. Keep this order
 // fixed to columns that are present in the view definition.
 function productDisplay(order: CanonicalOrderRow) {
-  return directText(order.order_fibo_product || order.display_for_packer || order.manus_for_packer);
+  return directText(order.order_fibo_product);
 }
 
 function buildOrderCopyText(order: CanonicalOrderRow) {
@@ -68,7 +68,7 @@ function buildOrderCopyText(order: CanonicalOrderRow) {
   const codForDisplay = numeric(order.cod_amount);
   const customer = directText(order.customer_name || order.facebook_name);
   const phone = directText(order.phone || order.extracted_phone);
-  const finalAddress = directText(order.final_address_for_bill || order.address_display_packer);
+  const finalAddress = directText(order.address_display_packer || order.final_address_for_bill || order.address_fibo_selected_clean);
   return [orderNumber, orderTimePretty, codForDisplay ? `${codForDisplay.toLocaleString("th-TH")} บาท` : "", customer, phone, finalAddress, productDisplay(order)].filter(Boolean).join("\n");
 }
 
@@ -77,7 +77,7 @@ function csvCell(value: unknown) {
 }
 
 function exportOrdersCsv(rows: CanonicalOrderRow[]) {
-  const columns = ["order_number", "order_time_display", "page_name", "customer_name", "phone", "final_address_for_bill", "order_fibo_product", "display_for_packer", "manus_for_packer", "cod_amount", "delivery_status", "sent_at"];
+  const columns = ["order_number", "order_time_display", "page_name", "customer_name", "phone", "address_display_packer", "order_fibo_product", "final_order_qty", "qty_display_th", "cod_amount", "delivery_status", "sent_at"];
   const csv = [columns, ...rows.map((row) => columns.map((column) => row[column]))].map((line) => line.map(csvCell).join(",")).join("\n");
   const blob = new Blob([`\ufeff${csv}`], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -502,13 +502,13 @@ export default function OrderControl() {
           <CardContent className="max-h-[72vh] space-y-2 overflow-auto p-3">
             {query.isLoading ? <p className="p-8 text-center text-sm text-slate-500">กำลังอ่านข้อมูลจาก Supabase…</p> : null}
             {!query.isLoading && !query.error && orders.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">ไม่พบข้อมูล</p> : null}
-            {/* การ์ด 1 ใบ · คอลัมน์ที่ใช้: order_number, customer_name, phone, page_name, order_time_display, order_fibo_product, display_for_packer, manus_for_packer, delivery_status, sent_at */}
+            {/* การ์ด 1 ใบ · คอลัมน์ที่ใช้: order_number, customer_name, phone, page_name, order_time_display, order_fibo_product, address_display_packer, delivery_status, sent_at */}
             {orders.map((row, index) => { const rowWarnings = orderWarningsByKey.get(row.upsert_key) ?? []; return <button key={row.upsert_key} type="button" onClick={() => setSelectedKey(row.upsert_key)} className={`order-list-card ${index === 0 ? "order-list-card-latest" : ""} w-full rounded-2xl border p-3 text-left transition ${selectedOrder?.upsert_key === row.upsert_key ? "order-list-card-selected border-cyan-300/40" : "border-white/5 bg-black/15 hover:border-cyan-300/30 hover:bg-cyan-400/[0.04]"}`}>
               <div className="flex items-center justify-between gap-2"><span className="font-mono text-sm font-semibold text-cyan-200">{directText(row.order_number)}</span>{isSent(row) ? <span className="rounded-full border border-orange-300/30 bg-orange-400/10 px-2 py-0.5 text-[10px] font-semibold text-orange-200">🔥SENT</span> : <span className="rounded-full border border-cyan-300/20 px-2 py-0.5 text-[10px] text-cyan-200">รอส่ง</span>}</div>
               <div className="mt-2 text-xs"><span className="font-semibold text-white">{directText(row.customer_name)}</span><span role="button" tabIndex={0} title="กดเพื่อคัดลอกเบอร์โทร" aria-label={`คัดลอกเบอร์โทร ${directText(row.phone)}`} onClick={(event) => { event.stopPropagation(); const phone = String(row.phone ?? "").trim(); if (!phone) return; void navigator.clipboard.writeText(phone).then(() => { setCopiedPhone(row.upsert_key); window.setTimeout(() => setCopiedPhone((current) => current === row.upsert_key ? "" : current), 1400); }); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); const phone = String(row.phone ?? "").trim(); if (phone) void navigator.clipboard.writeText(phone).then(() => { setCopiedPhone(row.upsert_key); window.setTimeout(() => setCopiedPhone((current) => current === row.upsert_key ? "" : current), 1400); }); } }} className="ml-3 inline-flex cursor-copy items-center gap-1 rounded-md border border-emerald-300/25 bg-emerald-400/[0.06] px-1.5 py-0.5 font-mono text-emerald-200/90 transition hover:border-cyan-200/60 hover:bg-cyan-400/15 hover:text-cyan-100 focus:outline-none focus:ring-1 focus:ring-cyan-200/70">{copiedPhone === row.upsert_key ? "คัดลอกแล้ว" : directText(row.phone)}</span></div>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-violet-200/70"><span>🍊 {directText(row.page_name)} · {directText(row.order_number)}</span><span>{row.order_time_display}</span></div>
               <div className="mt-1 text-sm font-semibold text-amber-100">{money(row.cod_amount)}</div>
-              <div className="mt-1 line-clamp-2 text-[11px] leading-4 text-slate-200/85">{directText(row.final_address_for_bill || row.address_display_packer || row.full_address || row.addressclean)}</div>
+              <div className="mt-1 line-clamp-2 text-[11px] leading-4 text-slate-200/85">{directText(row.address_display_packer || row.final_address_for_bill || row.address_fibo_selected_clean)}</div>
               <div className="order-card-copy-preview mt-1 line-clamp-1 whitespace-pre-line text-[11px] leading-4 text-emerald-100/80">📦 {productDisplay(row)}</div>
               {rowWarnings.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{rowWarnings.slice(0, 2).map((warning) => <span key={warning.code} title={warning.message} className={`max-w-full truncate rounded-full border px-2 py-0.5 text-[9px] ${warning.severity === "BLOCK" ? "border-rose-300/35 bg-rose-500/10 text-rose-100" : "border-amber-300/25 bg-amber-500/[.08] text-amber-100"}`}>{warning.severity === "BLOCK" ? "งดส่ง · " : "ตรวจ · "}{warning.message}</span>)}{rowWarnings.length > 2 && <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] text-slate-300">+{rowWarnings.length - 2}</span>}</div>}
             </button>; })}

@@ -64,8 +64,7 @@ function realTime(row: OrderRow) {
 function displayTime(row: OrderRow | null | undefined) { return isOrderRow(row) ? String(row.order_time_display || "ไม่พบ order_time_display") : "—"; }
 
 function productOf(row: OrderRow) {
-  return evidenceText(row.order_fibo_product) || evidenceText(row.display_for_packer) ||
-    evidenceText(row.manus_for_packer);
+  return evidenceText(row.order_fibo_product);
 }
 
 function evidenceText(value: unknown): string {
@@ -81,16 +80,15 @@ function originalOrderBlock(row: OrderRow) {
 }
 
 function laneOf(row: OrderRow) {
-  const text = `${row.sku || ""} ${row.product_name || ""} ${row.th_name || ""} ${productOf(row)}`.toLowerCase();
+  const text = productOf(row).toLowerCase();
   if (/green|เขียว|cool|เย็น|mond_green/.test(text)) return { label: "โซนเย็น", mark: "ICE", tone: "border-cyan-300/70 bg-cyan-400/15 text-cyan-100 shadow-[0_0_24px_rgba(40,220,255,.28)]" };
   if (/red|ร้อน|hot|เผ็ด|mond_red/.test(text)) return { label: "โซนร้อน", mark: "HEAT", tone: "border-amber-300/70 bg-amber-400/15 text-amber-100 shadow-[0_0_24px_rgba(255,170,40,.3)]" };
   return { label: "โซนผลไม้", mark: "FRESH", tone: "border-fuchsia-300/70 bg-fuchsia-500/15 text-fuchsia-100 shadow-[0_0_24px_rgba(255,70,180,.28)]" };
 }
 
 function addressOf(row: OrderRow) {
-  return evidenceText(row.address_fibo_selected_clean) || evidenceText(row.telegram_primary_address) ||
-    evidenceText(row.address_display_packer) || evidenceText(row.rescue_address_normalized) ||
-    evidenceText(row.full_address) || "ยังไม่มีที่อยู่";
+  return evidenceText(row.address_display_packer) || evidenceText(row.final_address_for_bill) ||
+    evidenceText(row.address_fibo_selected_clean) || "ยังไม่มีที่อยู่";
 }
 
 function provinceOf(row: OrderRow) {
@@ -581,7 +579,7 @@ export default function TelegramDeliveryRoom() {
               <Input value={postalQuery} onChange={(event) => setPostalQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void runPostalSearch(); } }} placeholder="วางที่อยู่ หรือพิมพ์รหัส ปณ. 5 หลัก" aria-label="ค้นหารหัสไปรษณีย์จากที่อยู่หรือรหัส ปณ." className="border-cyan-300/25 bg-black/40 text-cyan-50 placeholder:text-cyan-100/35" />
               <div className="flex flex-wrap gap-2">
                 <Button onClick={runPostalSearch} disabled={postalLoading} className="bg-fuchsia-500/25 text-fuchsia-100 hover:bg-fuchsia-500/35">{postalLoading ? "กำลังค้น..." : "ค้นเลข ปณ."}</Button>
-                <Button variant="outline" disabled={!order} onClick={() => { setPostalQuery(String(order?.address_display_packer || order?.full_address || order?.addressclean || "")); setPostalError(""); }} className="border-cyan-300/30 text-cyan-100">ใช้ที่อยู่บิล</Button>
+                <Button variant="outline" disabled={!order} onClick={() => { setPostalQuery(String(order?.address_display_packer || order?.final_address_for_bill || order?.address_fibo_selected_clean || "")); setPostalError(""); }} className="border-cyan-300/30 text-cyan-100">ใช้ที่อยู่บิล</Button>
               </div>
               <p className="text-[10px] leading-4 text-cyan-100/45">ค้นเฉพาะ district · amphoe · province · zipcode จากตารางใน SB</p>
               {postalError && <p className={`rounded-lg border px-3 py-2 text-xs ${postalError.startsWith("คัดลอก") ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-200" : "border-orange-300/25 bg-orange-400/10 text-orange-100"}`}>{postalError}</p>}

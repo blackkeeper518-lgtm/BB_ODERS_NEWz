@@ -107,16 +107,13 @@ function buildOrderCopyText(order: CanonicalOrderRow) {
   const customer = directText(order.customer_name || order.facebook_name);
   const phone = directText(order.phone || order.extracted_phone);
   const finalAddress = directText(
-    order.final_address_for_bill ||
-      order.address_display_packer ||
-      order.full_address ||
-      order.addressclean,
+    order.address_display_packer ||
+      order.final_address_for_bill ||
+      order.address_fibo_selected_clean,
   );
   const productInfo = {
     best: directText(
-      order.order_fibo_product ||
-        order.display_for_packer ||
-        order.manus_for_packer,
+      order.order_fibo_product,
     ),
   };
   return [
@@ -145,10 +142,10 @@ function exportOrdersCsv(rows: CanonicalOrderRow[]) {
     "page_name",
     "customer_name",
     "phone",
-    "final_address_for_bill",
+    "address_display_packer",
     "order_fibo_product",
-    "display_for_packer",
-    "manus_for_packer",
+    "final_order_qty",
+    "qty_display_th",
     "cod_amount",
     "delivery_status",
     "sent_at",
@@ -797,16 +794,13 @@ export default function OrderControlPreview() {
                     {directText(
                       row.final_address_for_bill ||
                         row.address_display_packer ||
-                        row.full_address ||
-                        row.addressclean,
+                        row.address_fibo_selected_clean,
                     )}
                   </p>
                   <em>
                     📦{" "}
                     {directText(
-                      row.order_fibo_product ||
-                        row.display_for_packer ||
-                        row.manus_for_packer,
+                      row.order_fibo_product,
                     )}
                   </em>
                   {warnings.length ? (
@@ -898,7 +892,7 @@ export default function OrderControlPreview() {
                 />
                 <ThemeInfo
                   label="สินค้าสำหรับจัด"
-                  value={selectedOrder.order_fibo_product || selectedOrder.display_for_packer || selectedOrder.manus_for_packer}
+                  value={selectedOrder.order_fibo_product}
                 />
                 <ThemeInfo
                   label="ที่อยู่จากข้อมูลกลาง"

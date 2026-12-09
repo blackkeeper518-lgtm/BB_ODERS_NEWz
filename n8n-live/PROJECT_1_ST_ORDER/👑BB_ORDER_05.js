@@ -109,9 +109,9 @@ function value(r, k) {
 }
 function firstExisting(r, keys) {
   if (!Array.isArray(keys)) return '';
-  for (const k of keys) { 
-    const v = value(r, k); 
-    if (v) return v; 
+  for (const k of keys) {
+    const v = value(r, k);
+    if (v) return v;
   }
   return '';
 }
@@ -137,7 +137,7 @@ function productPhrase(raw) {
     .replace(/\b\d[\d,]*(?:\.\d+)?\s*(?:THB|บาท)\b.*$/iu, '')
     .replace(/\s*[-–—]\s*(?:จำนวน\s*)?\d+(?:\.\d+)?\s*(?:คอต|คอท|ชิ้น|กล่อง|แพ็ค|แพ็ก|ซอง)?/giu, ' ')
     .replace(/(?:จำนวน|มี|x|×)\s*\d+(?:\.\d+)?\s*(?:คอต|คอท|ชิ้น|กล่อง|แพ็ค|แพ็ก|ซอง)?/giu, ' ')
-    .replace(/\s+[1-9][0-9]*\s*$/u, '') 
+    .replace(/\s+[1-9][0-9]*\s*$/u, '')
     .replace(/(?:ยอด\s*(?:รวม\s*)?COD|COD\s*:?|รหัสไปรษณีย์).*$/iu, '')
     .replace(/\s+/gu, ' ')
     .trim();
@@ -230,13 +230,13 @@ function mapOneRaw(raw) {
   const candidates = productCandidatesFromRaw(rawSource);
   let exactMaster = null;
   let matchedCandidate = '';
-  
+
   for (const candidate of candidates) {
     const key = compactKey(candidate);
     const found = key ? masterIndex.get(key) : undefined;
     if (found) { exactMaster = found; matchedCandidate = candidate; break; }
   }
-  
+
   let master = exactMaster;
   let method = exactMaster ? 'PRODUCT_MASTER_EXACT_PRODUCT_PHRASE' : '';
   if (!master) {
@@ -245,9 +245,9 @@ function mapOneRaw(raw) {
       if (found) { master = found; matchedCandidate = candidate; method = 'PRODUCT_MASTER_BRAND_COLOR_OR_FLAVOR'; break; }
     }
   }
-  
+
   const key = compactKey(matchedCandidate || rawDisplay);
-  
+
   // 🛡️ หากแมปไม่เจอ คืนค่าดิบกลับไปทันทีโดยไม่มีการตัดทิ้ง (Raw Preservation)
   if (!master) {
     const result = {
@@ -269,16 +269,16 @@ function mapOneRaw(raw) {
   // 🎯 หากแมปเจอ: ดึง Master Display พร้อมแกะจำนวนมาต่อคำว่า "คอต" ให้ถูกต้องอัตโนมัติ
   const masterBySku = PRODUCT_MASTER[master.sku] || master;
   const display = masterBySku.master_display_for_packer || `${masterBySku.emoji || ''} ${masterBySku.sku} (${masterBySku.thName || masterBySku.name || ''})`.trim();
-  
+
 // 🧠 ดึงจำนวนจากข้อความดิบให้แม่นยำ รองรับทั้งตัวเลขเดี่ยวๆ ท้ายบรรทัด หรือมีคำว่า คอต/ชิ้น กำกับ
   const qtyMatch = rawSource.match(/(?:จำนวน|มี|x|×)\s*([1-9][0-9]*)(?:\.0)?\s*(?:คอต|คอท|คอต.|กล่อง|แพ็ค|แพ็ก|ซอง)?/iu)
     || rawSource.match(/(?:^|\s)([1-9][0-9]*)(?:\.0)?\s*(?:คอต|คอท|คอต.|กล่อง|แพ็ค|แพ็ก|ซอง)?\s*$/iu)
     || rawSource.match(/(?:^|\s)([1-9][0-9]*)(?:\.0)?\s*$/u);
-    
+
   const qty = qtyMatch?.[1] || '1'; // ถ้าดึงเจอ เอาค่านั้นมาใช้ ถ้าไม่เจอค่อยตกแต่งเป็น 1
   const canonicalDisplay = `${display} x ${qty} คอต`;
 
-  
+
   const result = {
     raw_line: rawSource,
     raw_source_line: rawSource,
@@ -293,7 +293,7 @@ function mapOneRaw(raw) {
     mapping_system: method.includes('EXACT') ? 'SYSTEM_1_EXACT_PRODUCT_PHRASE' : 'SYSTEM_2_SIGNAL_WORDS',
     unit_price: master.price ?? null
   };
-  
+
   mapRawCache.set(rawSource, result);
   return result;
 }
@@ -352,7 +352,7 @@ function getAddress(row) {
     ['short_address', value(row,'short_address')],
     ['address', value(row,'address')]
   ];
-  
+
   for (const source of [row.original, row.full_chunk_text, row.chat_text]) {
     const text = String(source ?? '').replace(/\\n/g, '\n');
     const zip = (text.match(/(?<!\d)[1-9]\d{4}(?!\d)/u) || [])[0] || '';
@@ -363,13 +363,13 @@ function getAddress(row) {
       }
     }
   }
-  
+
   const scored = rawCandidates
     .filter(([, v]) => v !== undefined && v !== null && String(v).trim())
     .map(([source, v]) => ({ source, clean: cleanAddressCandidate(v), score: addressScore(v) }))
     .filter(x => x.clean && x.score > -900)
     .sort((a, b) => b.score - a.score || b.clean.length - a.clean.length);
-    
+
   return [...new Map(scored.map(x => [x.clean, x])).values()].map(x => x.clean);
 }
 
@@ -387,28 +387,22 @@ for (const item of $input.all()) {
 return [...grouped.values()].map(row => {
   const rawLines = extractRawLines(row);
   const items = rawLines.map(mapOneRaw).filter(x => x.normalized_product_key || x.raw_line);
-  
+
   const matched = items.filter(x => x.mapping_status === 'MAPPED' || x.mapping_status === 'MATCHED');
   const unmatched = items.filter(x => x.mapping_status !== 'MAPPED' && x.mapping_status !== 'MATCHED');
-  
-  const mappedDisplay = matched.map(x => x.mapped_display || x.final_product).filter(Boolean);
-  const rawDisplay = unmatched.map(x => x.raw_line).filter(Boolean);
-  
-  // รวมรายการที่แมปแล้วกับข้อมูลดิบที่ไม่เจอเข้าด้วยกัน ป้องกันอตกหล่น
-  const productDisplay = [...mappedDisplay, ...rawDisplay].join('\n');
-  const productFallback = firstExisting(row, [
-    'order_fibo_product',
-    'packer_tag_display',
-    'for_packer_st_display',
-    'manus_for_packer',
-    'google_for_packer'
-  ]);
-  
-  const finalProduct = productDisplay || productFallback || '📦 ตรวจสินค้า: ยังไม่พบรายการสินค้า';
-  const mappedPrimary = mappedDisplay.join('\n');
-  const rawPrimary = rawDisplay.join('\n');
-  const sharedProductPrimary = productDisplay || productFallback || '';
-  
+
+	const mappedDisplay = matched.map(x => x.mapped_display || x.final_product).filter(Boolean);
+	const rawDisplay = unmatched.map(x => x.raw_line).filter(Boolean);
+
+	// รวมรายการที่แมปแล้วกับข้อมูลดิบที่ไม่เจอเข้าด้วยกัน ป้องกันอตกหล่น
+	const productDisplay = [...mappedDisplay, ...rawDisplay].join('\n');
+	// กฎสินค้า: แมปไม่ได้ให้คืน raw_line ของบรรทัดนั้นเอง
+	// ห้าม fallback ไปหยิบฟิวด์สินค้าเก่าหรือฟิวด์จากแถวอื่นมาแทน
+	const finalProduct = productDisplay;
+	const mappedPrimary = mappedDisplay.join('\n');
+	const rawPrimary = rawDisplay.join('\n');
+	const sharedProductPrimary = productDisplay;
+
   const cod = parseNumber(firstExisting(row,['cod_amount','final_order_price','expected_cod','cod']));
   const addressCandidates = getAddress(row);
   const address = addressCandidates[0] || '';
@@ -416,81 +410,81 @@ return [...grouped.values()].map(row => {
   const orderNumber = value(row,'order_number');
   const header = value(row,'stock_notice');
   const customer = firstExisting(row,['customer_name','facebook_name']);
-  
+
   const phoneCandidates = Array.isArray(row.phone_candidates) ? row.phone_candidates : [];
   const labeledPhone = phoneCandidates.find(candidate => candidate && typeof candidate === 'object' && candidate.has_phone_label === true && candidate.phone)?.phone || '';
   const phone = firstExisting(labeledPhone, row.extracted_phone, row.phone);
-  
+
   const message = [
-    header, 
-    '━━━━━━━━━━━━━━━━━━━━', 
-    orderTimeDisplay ? `⏰ เวลาสั่งซื้อ: ${escapeHtml(orderTimeDisplay)}` : '', 
-    orderNumber ? `🆔 เลขออเดอร์: ${escapeHtml(orderNumber)}` : '', 
-    customer ? `👤 ${escapeHtml(customer)}` : '', 
-    cod != null ? `💰 COD: ${formatBaht(cod)} บาท` : '', 
-    phone ? `📱 ${escapeHtml(phone)}` : '', 
-    address ? `📍 ${escapeHtml(address)}` : '', 
-    '📦 รายการสินค้า:', 
-    escapeHtml(finalProduct), 
-    unmatched.length ? `⚠️ รอตรวจสินค้า ${unmatched.length} รายการ` : '', 
+    header,
+    '━━━━━━━━━━━━━━━━━━━━',
+    orderTimeDisplay ? `⏰ เวลาสั่งซื้อ: ${escapeHtml(orderTimeDisplay)}` : '',
+    orderNumber ? `🆔 เลขออเดอร์: ${escapeHtml(orderNumber)}` : '',
+    customer ? `👤 ${escapeHtml(customer)}` : '',
+    cod != null ? `💰 COD: ${formatBaht(cod)} บาท` : '',
+    phone ? `📱 ${escapeHtml(phone)}` : '',
+    address ? `📍 ${escapeHtml(address)}` : '',
+    '📦 รายการสินค้า:',
+    escapeHtml(finalProduct),
+    unmatched.length ? `⚠️ รอตรวจสินค้า ${unmatched.length} รายการ` : '',
     '━━━━━━━━━━━━━━━━━━━━'
   ].filter(Boolean).join('\n');
 
-  return { 
-    json: { 
-      ...row, 
+  return {
+    json: {
+      ...row,
       customer_message_text: row.customer_message_text ?? row.customer_latest_message ?? null,
       page_message_text: row.page_message_text ?? row.page_latest_message ?? null,
-      order_captured: true, 
-      order_capture_status: 'CAPTURED_KEEP', 
-      product_quantity_calculation_disabled: true, 
-      order_time_display: orderTimeDisplay, 
-      product_items_v5: items, 
-      product_items_matched: matched, 
-      product_items_unmatched: unmatched, 
-      product_map_items: items, 
-      product_map_result: productDisplay, 
-      product_map_display: productDisplay, 
-      product_map_mapped_display: mappedPrimary, 
-      product_map_raw: rawPrimary, 
-      product_map_primary: sharedProductPrimary, 
-      product_map_sku: matched[0]?.sku || '', 
-      product_map_source_line: items.map(x => x.raw_source_line || x.raw_line).filter(Boolean).join('\n'), 
-      product_map_count: items.length, 
-      product_map_mapped_count: matched.length, 
-      product_map_unmapped_count: unmatched.length, 
-      product_map_sku_list: matched.map(x => x.sku).filter(Boolean), 
-      product_map_master_sku_list: matched.map(x => x.master_sku).filter(Boolean), 
-      product_map_status: matched.length && unmatched.length ? 'PARTIAL_MAPPED_KEEP_RAW' : matched.length ? 'MAPPED' : unmatched.length ? 'UNMAPPED_KEEP_RAW' : 'MISSING_PRODUCT', 
-      product_mapping_is_blocker: false, 
-      mapping_status: unmatched.length ? (matched.length ? 'PARTIAL_MAPPED_KEEP_RAW' : 'UNMAPPED_KEEP_RAW') : 'MAPPED', 
-      mapping_engine_version: 'PRODUCT_MASTER_SYSTEM_1_2_V6_RAW_PRESERVED', 
-      sku: matched.length === 1 ? matched[0].sku : (matched.length > 1 ? matched.map(x => x.sku).filter(Boolean).join(',') : (row.sku || null)), 
-      master_sku: matched.length === 1 ? matched[0].master_sku : (matched.length > 1 ? matched.map(x => x.master_sku).filter(Boolean).join(',') : (row.master_sku || null)), 
-      
+      order_captured: true,
+      order_capture_status: 'CAPTURED_KEEP',
+      product_quantity_calculation_disabled: true,
+      order_time_display: orderTimeDisplay,
+      product_items_v5: items,
+      product_items_matched: matched,
+      product_items_unmatched: unmatched,
+      product_map_items: items,
+      product_map_result: productDisplay,
+      product_map_display: productDisplay,
+      product_map_mapped_display: mappedPrimary,
+      product_map_raw: rawPrimary,
+      product_map_primary: sharedProductPrimary,
+      product_map_sku: matched[0]?.sku || '',
+      product_map_source_line: items.map(x => x.raw_source_line || x.raw_line).filter(Boolean).join('\n'),
+      product_map_count: items.length,
+      product_map_mapped_count: matched.length,
+      product_map_unmapped_count: unmatched.length,
+      product_map_sku_list: matched.map(x => x.sku).filter(Boolean),
+      product_map_master_sku_list: matched.map(x => x.master_sku).filter(Boolean),
+      product_map_status: matched.length && unmatched.length ? 'PARTIAL_MAPPED_KEEP_RAW' : matched.length ? 'MAPPED' : unmatched.length ? 'UNMAPPED_KEEP_RAW' : 'MISSING_PRODUCT',
+      product_mapping_is_blocker: false,
+      mapping_status: unmatched.length ? (matched.length ? 'PARTIAL_MAPPED_KEEP_RAW' : 'UNMAPPED_KEEP_RAW') : 'MAPPED',
+      mapping_engine_version: 'PRODUCT_MASTER_SYSTEM_1_2_V6_RAW_PRESERVED',
+      sku: matched.length === 1 ? matched[0].sku : (matched.length > 1 ? matched.map(x => x.sku).filter(Boolean).join(',') : (row.sku || null)),
+      master_sku: matched.length === 1 ? matched[0].master_sku : (matched.length > 1 ? matched.map(x => x.master_sku).filter(Boolean).join(',') : (row.master_sku || null)),
+
       // ส่งค่าลงฟิลด์สำหรับ Packer ครบถ้วนทุกตัว
-     raw_text:$input.first().json.sku, 
-      display_for_packer: finalProduct, 
-      final_display_for_packer: finalProduct, 
-      order_fibo_product: finalProduct, 
-      packer_tag_display: finalProduct, 
-      for_packer_st_display: finalProduct, 
-      manus_for_packer: finalProduct, 
-      google_for_packer: finalProduct, 
-      final_product: finalProduct, 
-      trusted_product: finalProduct, 
-      
-      product_display_candidates: [finalProduct, ...unmatched.map(x => x.raw_line)].filter(Boolean), 
-      product_unmatched_raw: unmatched.map(x => x.raw_line), 
-      address_display_packer: address, 
-      final_address_for_bill: address, 
-      address_candidates: addressCandidates, 
-      cod_amount: cod, 
-      final_order_price: cod, 
-      expected_cod: cod, 
-      telegram_product_display: finalProduct, 
-      telegram_message: message, 
-      telegram_copy_text: [orderNumber, orderTimeDisplay, cod != null ? `${formatBaht(cod)} บาท` : '', customer, phone, address, finalProduct].filter(Boolean).join('\n') 
-    } 
+     raw_text:$input.first().json.sku,
+      display_for_packer: finalProduct,
+      final_display_for_packer: finalProduct,
+      order_fibo_product: finalProduct,
+      packer_tag_display: finalProduct,
+      for_packer_st_display: finalProduct,
+      manus_for_packer: finalProduct,
+      google_for_packer: finalProduct,
+      final_product: finalProduct,
+      trusted_product: finalProduct,
+
+      product_display_candidates: [finalProduct, ...unmatched.map(x => x.raw_line)].filter(Boolean),
+      product_unmatched_raw: unmatched.map(x => x.raw_line),
+      address_display_packer: address,
+      final_address_for_bill: address,
+      address_candidates: addressCandidates,
+      cod_amount: cod,
+      final_order_price: cod,
+      expected_cod: cod,
+      telegram_product_display: finalProduct,
+      telegram_message: message,
+      telegram_copy_text: [orderNumber, orderTimeDisplay, cod != null ? `${formatBaht(cod)} บาท` : '', customer, phone, address, finalProduct].filter(Boolean).join('\n')
+    }
   };
 });

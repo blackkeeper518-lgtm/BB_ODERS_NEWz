@@ -122,7 +122,7 @@ function DashboardLayoutContent({ children, setSidebarWidth }: DashboardLayoutCo
           const key = String(row.upsert_key || row.order_number_display || row.order_number || "");
           const orderNumber = String(row.order_number_display || row.order_number || key);
           const title = `ออเดอร์ใหม่ ${orderNumber}`;
-          const detail = String(row.order_fibo_product || row.display_for_packer || row.manus_for_packer || "ยังไม่มีรายละเอียดสินค้า");
+          const detail = String(row.order_fibo_product || "ยังไม่มีรายละเอียดสินค้า");
           const time = row.order_time_display || row.order_time || row.order_time_bkk_iso || null;
           return { key, title, detail, time, seen: !unseenKeys.has(key) };
         }).filter((item) => item.key);

@@ -83,56 +83,11 @@ function normalize(v, kind) {
 }
 
 function billProductDisplay(row) {
-  const sources = ['product_items_v5', 'product_items_matched', 'product_map_items', 'orderItems', 'order_items'];
-  let items = [];
-  for (const key of sources) {
-    if (Array.isArray(row?.[key]) && row[key].length) { items = row[key]; break; }
-  }
-  if (!items.length) {
-    return firstExisting(row, [
-      'order_fibo_product', 'trusted_product', 'for_packer_st_display',
-      'manus_for_packer', 'google_for_packer', 'packer_tag_display',
-      'final_display_for_packer', 'display_for_packer', 'telegram_product_display',
-      'final_product', 'sku'
-    ]);
-  }
-  const alternateArrays = sources.map(key => row?.[key]).filter(v => Array.isArray(v) && v.length && v !== items);
-  const qtyPattern = /(?:[x×]\s*|จำนวน\s*)(\d+(?:\.\d+)?)\s*(คอต\.?|ซอง|แพ็ค|แพ็ก|กล่อง|ชิ้น|หีบ|ขวด|กระปุก|ชุด)/iu;
-  const looseQtyPattern = /(\d+(?:\.\d+)?)\s*(คอต\.?|ซอง|แพ็ค|แพ็ก|กล่อง|ชิ้น|หีบ|ขวด|กระปุก|ชุด)/iu;
-  const unitPattern = /(คอต\.?|ซอง|แพ็ค|แพ็ก|กล่อง|ชิ้น|หีบ|ขวด|กระปุก|ชุด)/iu;
-  const result = [];
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i] && typeof items[i] === 'object' ? items[i] : {};
-    const altCandidates = alternateArrays.map(arr => arr[i]).filter(x => x && typeof x === 'object');
-    const altQty = x => Number(x.quantity ?? x.qty ?? x.extractedQtyNum ?? x.quantity_value);
-    const altText = x => sanitizeRawText([x.final_product, x.mapped_display, x.raw_line, x.raw_source_line].filter(Boolean).join(' '));
-    const alt = altCandidates.find(x => Number.isFinite(altQty(x)) && altQty(x) > 0)
-      || altCandidates.find(x => qtyPattern.test(altText(x)) || looseQtyPattern.test(altText(x)))
-      || altCandidates[0] || {};
-    let display = sanitizeRawText(firstExisting(item, [
-      'final_product', 'mapped_display', 'master_display_for_packer',
-      'display_for_packer', 'trusted_product', 'product_name', 'th_name',
-      'name', 'sku', 'master_sku', 'raw_line'
-    ]) || text(items[i]));
-    if (!display || display === '[object Object]') continue;
-    const detail = sanitizeRawText([display, firstExisting(item, ['raw_line', 'raw_source_line', 'source_line']),
-      firstExisting(alt, ['final_product', 'mapped_display', 'raw_line'])].filter(Boolean).join(' '));
-    const existingMatch = display.match(qtyPattern) || display.match(looseQtyPattern);
-    let qty = Number(item.quantity ?? item.qty ?? item.extractedQtyNum ?? item.quantity_value
-      ?? alt.quantity ?? alt.qty ?? alt.extractedQtyNum ?? alt.quantity_value);
-    let unit = firstExisting(item, ['quantity_unit', 'unit_label', 'unit'])
-      || firstExisting(alt, ['quantity_unit', 'unit_label', 'unit']);
-    const parsed = detail.match(qtyPattern) || detail.match(looseQtyPattern);
-    if (!Number.isFinite(qty) || qty <= 0) qty = parsed ? Number(parsed[1]) : 0;
-    if (!unit) unit = parsed ? parsed[2] : (detail.match(unitPattern)?.[1] || 'คอต');
-    unit = String(unit).replace(/\.$/u, '');
-    if (!existingMatch && qty > 0) display = `${display} x ${qty} ${unit}`;
-    result.push(display);
-  }
-  return result.join('\n') || firstExisting(row, [
-    'order_fibo_product', 'trusted_product', 'for_packer_st_display',
-    'manus_for_packer', 'google_for_packer', 'packer_tag_display'
-  ]);
+  // BILL BUILDER อ่านจากแถวของโต๊ะ/วิวที่ถูกเลือกเข้ามาเท่านั้น
+  // ใช้คอลัมน์สินค้าแบนตัวกลาง ไม่อ่าน array/JSON และไม่ fallback ไปฟิวด์เก่า
+  const product = row?.order_fibo_product;
+  if (typeof product !== 'string' && typeof product !== 'number') return '';
+  return sanitizeRawText(product);
 }
 
 function value(row, field) {

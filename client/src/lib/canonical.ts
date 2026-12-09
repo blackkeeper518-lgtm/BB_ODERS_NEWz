@@ -119,7 +119,7 @@ function hasChatAttachment(row: any) {
   return Boolean(row?.has_attachment || chatAttachmentPayload(row) !== "[]");
 }
 export type CanonicalOrder = Record<string, any> & { upsert_key: string; order_time_display: string };
-const ORDER_SOURCE_TABLE_BY_CAMP: Record<Camp, string> = { ST: "🧿BB_xXx_ORDERCONTROL" };
+const ORDER_SOURCE_TABLE_BY_CAMP: Record<Camp, string> = { ST: "🗝️HERMES_ARCHIVE" };
 // Order screens load at most 1,000 rows per explicit refresh.
 const ORDER_OPERATIONAL_LIMIT = 1000;
 function defaultOrderView(camp: Camp) { return ORDER_SOURCE_TABLE_BY_CAMP[camp]; }
@@ -184,155 +184,27 @@ function isoDateKey(value: string | null): string {
   const values = Object.fromEntries(parts.filter(part => part.type !== "literal").map(part => [part.type, part.value]));
   return values.year && values.month && values.day ? `${values.year}-${values.month}-${values.day}` : "";
 }
-// Projection aligned to FOUR_SEND_BILL_BUILDER and the applied HERMES schema.
-// Keep only known columns; upsert_key is the row key (the table has no id column).
-const HERMES_WEB_ORDER_COLUMNS = [
-  "upsert_key",
-  "ST_express_send_route",
-  "currentThreadTotalBills",
-  "duplicate_count_th",
-  "balloonNotice",
-  "sniperAuthorClass",
-  "facebook_name",
-  "threadId",
-  "time_th",
-  "customer_id",
-  "tracking_request_same_thai_date",
-  "tracking_request_route_hint",
-  "order_date",
-  "order_time",
-  "order_time_display",
-  "day_of_week",
-  "order_time_source",
-  "page_id",
-  "page_name",
-  "order_number",
-  "cod_amount",
-  "customer_name",
-  "phone",
-  "extracted_phone",
-  "phone_type",
-  "phone_status",
-  "phone_candidates",
-  "rejected_phone_candidates",
-  "address_display_packer",
-  "addressclean",
-  "finalAddress",
-  "short_address",
-  "district",
-  "amphoe",
-  "province",
-  "zipcode",
-  "order_source_type",
-  "chat_timeline",
-  "cod_check_status",
-  "shipping_carrier",
-  "assigned_agent",
-  "assigned_hashtag",
-  "original",
-  "orderItems",
-  "sku",
-  "manus_for_packer",
-  "final_order_qty",
-  "extracted_text_qty",
-  "qty_display_th",
-  "darksideBillDataComplete",
-  "darkside_completeness_status",
-  "darkside_missing_reasons",
-  "bill_data_reason",
-  "bill_signal_source",
-  "bill_quantity_is_blocker",
-  "route_reason_emoji",
-  "route_reason_color",
-  "route_reason_label",
-  "packer_obj",
-  "extracted_text_price",
-  "is_salty_gold",
-  "fibo_score",
-  "fibo_tier",
-  "fibo_badge",
-  "mathematically_price",
-  "final_order_price",
-  "is_vip",
-  "vip_tag",
-  "order_time_ms_reference",
-  "order_time_bkk_iso",
-  "order_time_thai_date",
-  "order_time_thai_clock",
-  "order_time_thai_label",
-  "order_time_contract_locked",
-  "tracking_request_48h",
-  "tracking_request_48h_event",
-  "node2_tracking_request_detected",
-  "node2_tracking_request_48h",
-  "node2_tracking_request_event",
-  "node2_tracking_request_route_hint",
-  "product_items_v5",
-  "order_fibo_product",
-  "display_for_packer",
-  "telegram_message_web",
-  "telegram_change_alert_web",
-  "telegram_message",
-  "customer_change_diff_json",
-  "customer_change_admin_footer",
-  "customer_change_admin_footer_text",
-  "customer_change_audit_group_key",
-  "customer_change_audit_is_current",
-  "customer_change_current_time",
-  "customer_change_current_upsert_key",
-  "customer_change_previous_time",
-  "customer_change_previous_upsert_key",
-  "pre_save_change_group_key",
-  "pre_save_change_selected",
-  "customer_address_current",
-  "customer_address_previous",
-  "customer_name_current",
-  "customer_name_previous",
-  "customer_phone_current",
-  "customer_phone_previous",
-  "customer_product_current",
-  "customer_product_previous",
-  "source_table",
-  "stock_notice",
-  "order_number_display",
-  "full_address",
-  "final_address_for_bill",
-  "address_fibo_selected_clean",
-  "send_eligible",
-  "telegram_bill_send_eligible",
-  "telegram_status",
-  "delivery_state",
-  "delivery_status",
-  "telegram_sent",
-  "telegram_sent_at",
-  "sent_at",
-  "life_status",
-  "status_color",
-  "routing_tag",
-  "product_mapping_status",
-  "customer_change_summary",
-  "raw_text",
-  "recipient_id",
-  "expected_cod",
-  "telegram_bill_header"
-].join(",");
-
-// HERMES_ARCHIVE stores the three aliased view fields with their original names.
-const HERMES_DIRECT_ORDER_COLUMNS = HERMES_WEB_ORDER_COLUMNS
-  .replace(/order_time_display/g, "order_time_display");
-
-// Only fields used by TelegramDeliveryRoom; avoid returning all 330 view columns.
+// The three operational views intentionally share this flat contract.
+// Do not add sku, packer_obj, product_items_v5 or other JSON/legacy fields here.
 const TELEGRAM_WEB_ORDER_COLUMNS = [
-  // PIONEER and ANDROMEDA share the operational order number, but ANDROMEDA
-  // does not expose the optional order_number_display column.
   "upsert_key", "source_table", "order_time_display", "order_number",
   "order_fibo_product", "display_for_packer", "manus_for_packer",
-  "address_fibo_selected_clean", "address_display_packer", "full_address", "province", "zipcode", "phone", "extracted_phone",
-  "cod_amount", "customer_name", "facebook_name", "page_name", "shipping_carrier", "sku",
-  "delivery_state", "delivery_status", "telegram_status", "telegram_sent", "sent_at", "telegram_sent_at",
+  "final_order_qty", "extracted_text_qty", "qty_display_th", "mapping_status",
+  "address_fibo_selected_clean", "final_address_for_bill", "address_display_packer",
+  "district", "amphoe", "province", "zipcode", "phone", "extracted_phone",
+  "cod_amount", "customer_name", "facebook_name", "page_name", "shipping_carrier",
+  "delivery_status", "telegram_status", "sent_at", "telegram_sent_at",
   "telegram_message_web", "telegram_change_alert_web", "telegram_message", "telegram_change_alert",
   "raw_text", "original"
 ].join(",");
+
+export function canonicalProductText(row: Record<string, any> | null | undefined): string {
+  return String(row?.order_fibo_product ?? "").trim();
+}
+
+export function canonicalAddressText(row: Record<string, any> | null | undefined): string {
+  return firstText(row?.address_display_packer, row?.final_address_for_bill, row?.address_fibo_selected_clean);
+}
 
 function firstText(...values: unknown[]): string {
   return values.map(value => String(value ?? "").trim()).find(Boolean) ?? "";
@@ -377,8 +249,6 @@ const ORDER_NOTIFICATION_COLUMNS = [
   "display_for_packer",
   "manus_for_packer",
   "order_time_display",
-  "order_time",
-  "order_time_bkk_iso",
 ].join(",");
 
 function isOrderProjectionSchemaError(error: unknown) {
@@ -390,15 +260,11 @@ export async function readCanonicalOrderNotifications() {
   const api = getSupabase();
   if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
 
-  let result = await api.from("🗝️HERMES_ARCHIVE").select(ORDER_NOTIFICATION_COLUMNS).limit(ORDER_OPERATIONAL_LIMIT);
-  // HERMES schemas can be pruned; retain the previous wildcard read when an optional field is absent.
-  if (result.error && isOrderProjectionSchemaError(result.error)) {
-    result = await api.from("🗝️HERMES_ARCHIVE").select("*").limit(ORDER_OPERATIONAL_LIMIT);
-  }
+  const result = await api.from("🌌MULTIVERSE_xXx_NEXUS").select(ORDER_NOTIFICATION_COLUMNS).limit(ORDER_OPERATIONAL_LIMIT);
   if (result.error) fail(result.error);
 
   const orders = (result.data ?? []).sort((a: any, b: any) => orderTimeSortKey(b.order_time_display) - orderTimeSortKey(a.order_time_display)) as CanonicalOrder[];
-  return { orders, itemError: null, sourceTable: "🗝️HERMES_ARCHIVE", fetchedAt: new Date().toISOString(), since: null };
+  return { orders, itemError: null, sourceTable: "🌌MULTIVERSE_xXx_NEXUS", fetchedAt: new Date().toISOString(), since: null };
 }
 
 export async function readTelegramDeliveryOrders(search = "", room: "queue" | "today" | "yesterday_after_14" | "sent" = "queue") {
@@ -424,7 +290,7 @@ export async function readTelegramDeliveryOrders(search = "", room: "queue" | "t
 export async function readBbAlertRoom(search = "") {
   const api = getSupabase();
   if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
-  const { data, error } = await api.from("🔸PARADOX_xXx_EXCHANGE").select("*").order("order_time_display", { ascending: false }).limit(2000);
+  const { data, error } = await api.from("🔸PARADOX_xXx_EXCHANGE").select(TELEGRAM_WEB_ORDER_COLUMNS).order("order_time_display", { ascending: false }).limit(2000);
   if (error) fail(error);
   const query = search.trim().toLowerCase();
   return (data ?? [])
@@ -538,12 +404,12 @@ export async function setInventoryAvailability(input: { productId: number; sku: 
 const GENESIS_HISTORY_COLUMNS = [
   "upsert_key", "order_time_display", "order_number", "order_number_display",
   "page_id", "page_name", "threadId", "customer_name", "facebook_name",
-  "phone", "extracted_phone", "full_address", "final_address_for_bill",
-  "address_display_packer", "addressclean", "province", "zipcode", "sku",
+  "phone", "extracted_phone", "address_fibo_selected_clean", "final_address_for_bill",
+  "address_display_packer", "district", "amphoe", "province", "zipcode",
   "order_fibo_product", "display_for_packer", "manus_for_packer",
-  "telegram_message", "original",
-  "cod_amount", "expected_cod", "shipping_carrier", "source_table", "telegram_status",
-  "telegram_sent", "sent_at", "telegram_sent_at"
+  "final_order_qty", "extracted_text_qty", "qty_display_th", "mapping_status",
+  "telegram_message", "original", "cod_amount", "expected_cod", "shipping_carrier",
+  "source_table", "telegram_status", "delivery_status", "sent_at", "telegram_sent_at"
 ].join(",");
 
 export async function readGenesisOrderHistory(date: string) {
@@ -817,8 +683,8 @@ function chatOrderRow(row: any) {
     order_number: row.order_number_display || row.order_number || chatOrderKey(row),
     customer_name: row.customer_name || row.facebook_name || "",
     phone: row.phone || row.extracted_phone || "",
-    full_address: row.full_address || row.final_address_for_bill || row.address_display_packer || "",
-    lab_product_display_text: row.order_fibo_product || row.display_for_packer || row.manus_for_packer || "",
+    address_display_packer: row.address_display_packer || row.final_address_for_bill || row.address_fibo_selected_clean || "",
+    lab_product_display_text: row.order_fibo_product || "",
   };
 }
 export function mapChatRowsToThreads(sourceRows: any[]) {

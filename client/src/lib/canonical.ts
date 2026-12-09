@@ -2,9 +2,9 @@
 // 🎯 BB OrderControl : DATA ROUTE RULES
 // ⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
 // Scope: BB deployment · ใช้ ST logic เดิม อ่านและตรวจออเดอร์
-// โต๊ะหลัก: 🗝️HERMES_ARCHIVE
+// โต๊ะหลักสำหรับหน้า Orders: 🌌MULTIVERSE_xXx_NEXUS
 // สินค้า/หัวบิล: ฟิลด์จาก FOUR_SEND_BILL_BUILDER
-// หน้าเว็บอ่าน projection ที่ตรงกับ schema ปัจจุบันและใช้ upsert_key เป็นคีย์
+// หน้าเว็บอ่าน projection ที่คัดเหลือเฉพาะคอลัมน์ใช้งานจริงและใช้ upsert_key เป็นคีย์
 // คีย์หลัก: upsert_key · เวลาหลัก: order_time_display
 // ที่อยู่สำรอง: address_display_packer
 // สถานะส่งใช้ delivery_state · ห้ามลบหลักฐาน · คง ST logic เดิม
@@ -354,9 +354,10 @@ export async function readCanonicalOrders(search = "", since: string | null = nu
   if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
 
   // n8n owns parsing, mapping, canonical selection and deduplication.
-  // Read the live HERMES row shape instead of naming retired columns one by one.
-  // This keeps order control and notification polling compatible with schema pruning.
-  const ordersResult = await api.from("🗝️HERMES_ARCHIVE")
+  // MULTIVERSE is the operational projection: it already prunes the source
+  // to the fields used by Orders. Read it with a wildcard so a removed
+  // optional field (for example final_display_for_packer) cannot break the query.
+  const ordersResult = await api.from("🌌MULTIVERSE_xXx_NEXUS")
     .select("*")
     // n8n derives this ISO key only from order_time_display; sort before the cap,
     // while the browser still applies the cutoff and final order using order_time_display.
@@ -372,7 +373,7 @@ export async function readCanonicalOrders(search = "", since: string | null = nu
       const dateKey = displayDateKey(row.order_time_display);
       return (!fromKey || (dateKey && dateKey >= fromKey)) && (!untilKey || (dateKey && dateKey <= untilKey));
     }).sort((a: any, b: any) => orderTimeSortKey(b.order_time_display) - orderTimeSortKey(a.order_time_display)) as unknown as CanonicalOrder[];
-  return { orders, itemError: null, sourceTable: "🗝️HERMES_ARCHIVE", fetchedAt: new Date().toISOString(), since };
+  return { orders, itemError: null, sourceTable: "🌌MULTIVERSE_xXx_NEXUS", fetchedAt: new Date().toISOString(), since };
 }
 
 const ORDER_NOTIFICATION_COLUMNS = [

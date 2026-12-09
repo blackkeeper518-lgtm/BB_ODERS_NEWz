@@ -48,6 +48,10 @@ function numeric(value: unknown) {
   return Number.isFinite(amount) ? amount : 0;
 }
 
+function todayBangkok() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
 function truthy(value: unknown) {
   return value === true || ["true", "t", "1", "yes", "พร้อมส่ง", "ส่งได้", "pass"].includes(String(value ?? "").trim().toLowerCase());
 }
@@ -137,7 +141,7 @@ function businessInboxUrl(row: Record<string, any>) {
 
 // ⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
 // MAIN ROOM · โครงหลักของหน้า Order Control
-// แหล่งข้อมูล: readCanonicalOrders() → 🗝️HERMES_ARCHIVE
+// แหล่งข้อมูล: readCanonicalOrders() → 🌌MULTIVERSE_xXx_NEXUS
 // ถ้าจะเปลี่ยนพื้นหลัง/ระยะห่าง/ขนาดหน้า ให้แก้ className ในส่วนนี้
 // ⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
 export default function OrderControl() {
@@ -422,6 +426,25 @@ export default function OrderControl() {
       </Sheet>
 
       <div className="signal-ticker rounded-xl"><span>✦ HERMES ARCHIVE // ORDER SIGNAL // COD VERIFIED // PRODUCT MAP ONLINE // TELEGRAM ROUTE READY // </span></div>
+
+      <section className="rounded-2xl border border-cyan-300/20 bg-gradient-to-r from-cyan-400/[.07] via-violet-400/[.05] to-transparent p-3 shadow-[0_0_18px_rgba(34,211,238,.06)] sm:p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl border border-cyan-300/20 bg-cyan-400/10 p-2 text-cyan-200"><CalendarDays className="h-4 w-4" /></div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[.18em] text-cyan-200">TEMPORAL CONTROL · ORDER DATE</p>
+              <p className="mt-1 text-xs text-slate-300/75">เลือกวันเพื่อกรองออเดอร์จาก MULTIVERSE · ใช้วันตาม <span className="font-mono text-cyan-100">order_time_display</span></p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input aria-label="เลือกวันออเดอร์" type="date" value={fromDate && fromDate === untilDate ? fromDate : ""} onChange={(event) => { setFromDate(event.target.value); setUntilDate(event.target.value); }} className="w-full border-cyan-300/25 bg-black/35 text-white [color-scheme:dark] sm:w-40" />
+            <Button type="button" variant="outline" onClick={() => { const date = todayBangkok(); setFromDate(date); setUntilDate(date); }} className="border-cyan-300/25 bg-cyan-400/10 text-cyan-100">วันนี้</Button>
+            <Button type="button" variant="outline" onClick={() => { setFromDate(""); setUntilDate(""); }} className="border-violet-300/25 bg-violet-400/[.07] text-violet-100">ทุกวัน</Button>
+            <Button type="button" variant="outline" onClick={() => void query.refetch()} disabled={query.isFetching} className="border-emerald-300/25 bg-emerald-400/[.07] text-emerald-100"><RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${query.isFetching ? "animate-spin" : ""}`} />รีเฟรช</Button>
+          </div>
+        </div>
+        <p className="mt-2 text-[10px] text-cyan-100/50">{fromDate && fromDate === untilDate ? `กำลังแสดงวันที่ ${fromDate}` : fromDate || untilDate ? `กำลังแสดงช่วง ${fromDate || "เริ่มต้น"} ถึง ${untilDate || "ล่าสุด"}` : "ยังไม่ได้จำกัดวัน · แสดงรายการที่อ่านได้ทั้งหมด"}</p>
+      </section>
 
       {/* ⫘ SUMMARY CARDS · การ์ดสรุปยอดด้านบน: แก้สี/ขนาดที่ component Metric ด้านล่าง */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">

@@ -359,9 +359,9 @@ export async function readCanonicalOrders(search = "", since: string | null = nu
   // optional field (for example final_display_for_packer) cannot break the query.
   const ordersResult = await api.from("🌌MULTIVERSE_xXx_NEXUS")
     .select("*")
-    // n8n derives this ISO key only from order_time_display; sort before the cap,
-    // while the browser still applies the cutoff and final order using order_time_display.
-    .order("order_time_bkk_iso", { ascending: false, nullsFirst: false })
+    // MULTIVERSE exposes order_time_display as its canonical time field;
+    // sort before the cap, while the browser applies the final Thai-date order.
+    .order("order_time_display", { ascending: false, nullsFirst: false })
     .limit(ORDER_OPERATIONAL_LIMIT);
   if (ordersResult.error) fail(ordersResult.error);
 

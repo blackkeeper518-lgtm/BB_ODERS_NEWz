@@ -380,7 +380,6 @@ const ORDER_NOTIFICATION_COLUMNS = [
   "upsert_key",
   "order_number_display",
   "order_number",
-  "final_display_for_packer",
   "final_product",
   "order_fibo_product",
   "telegram_product_display",

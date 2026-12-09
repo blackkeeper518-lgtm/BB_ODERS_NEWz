@@ -608,7 +608,7 @@ function hermesItems(row: Record<string, unknown>): LiveOrderItem[] {
     const parsed = parseObjectArray(value);
     if (parsed.length) return parsed.map(normalizeItem);
   }
-  const product = text(row.final_display_for_packer ?? row.order_fibo_product ?? row.for_packer_st_display ?? row.manus_for_packer ?? row.google_for_packer ?? row.telegram_product_display);
+  const product = text(row.telegram_product_display ?? row.product_map_primary ?? row.master_sku ?? row.sku);
   if (!product && !row.sku) return [];
   return [normalizeItem({
     sku: row.master_sku ?? row.sku,

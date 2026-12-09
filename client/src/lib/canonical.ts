@@ -275,7 +275,6 @@ const HERMES_WEB_ORDER_COLUMNS = [
   "order_fibo_product",
   "packer_tag_display",
   "final_product",
-  "final_display_for_packer",
   "telegram_product_display",
   "telegram_message_web",
   "telegram_change_alert_web",
@@ -356,7 +355,7 @@ export async function readCanonicalOrders(search = "", since: string | null = nu
   // n8n owns parsing, mapping, canonical selection and deduplication.
   // MULTIVERSE is the operational projection: it already prunes the source
   // to the fields used by Orders. Read it with a wildcard so a removed
-  // optional field (for example final_display_for_packer) cannot break the query.
+  // Read the projection with a wildcard so the view can evolve without a hard-coded field list.
   const ordersResult = await api.from("🌌MULTIVERSE_xXx_NEXUS")
     .select("*")
     // MULTIVERSE exposes order_time_display as its canonical time field;
@@ -826,7 +825,7 @@ function chatOrderRow(row: any) {
     customer_name: row.customer_name || row.facebook_name || "",
     phone: row.phone || row.extracted_phone || "",
     full_address: row.full_address || row.final_address_for_bill || row.address_display_packer || "",
-    lab_product_display_text: row.final_display_for_packer || row.final_product || row.manus_for_packer || row.telegram_product_display || "",
+    lab_product_display_text: row.telegram_product_display || row.product_map_primary || row.master_sku || row.sku || "",
   };
 }
 export function mapChatRowsToThreads(sourceRows: any[]) {

@@ -114,9 +114,9 @@ function buildOrderCopyText(order: CanonicalOrderRow) {
   );
   const productInfo = {
     best: directText(
-      order.final_display_for_packer ||
-        order.telegram_product_display ||
-        order.final_product ||
+      order.telegram_product_display ||
+        order.product_map_primary ||
+        order.master_sku ||
         order.sku,
     ),
   };
@@ -147,7 +147,10 @@ function exportOrdersCsv(rows: CanonicalOrderRow[]) {
     "customer_name",
     "phone",
     "final_address_for_bill",
-    "final_display_for_packer",
+    "telegram_product_display",
+    "product_map_primary",
+    "master_sku",
+    "sku",
     "cod_amount",
     "delivery_status",
     "sent_at",
@@ -803,9 +806,9 @@ export default function OrderControlPreview() {
                   <em>
                     📦{" "}
                     {directText(
-                      row.final_display_for_packer ||
-                        row.telegram_product_display ||
-                        row.final_product ||
+                      row.telegram_product_display ||
+                        row.product_map_primary ||
+                        row.master_sku ||
                         row.sku,
                     )}
                   </em>
@@ -898,7 +901,7 @@ export default function OrderControlPreview() {
                 />
                 <ThemeInfo
                   label="สินค้าสำหรับจัด"
-                  value={selectedOrder.final_display_for_packer}
+                  value={selectedOrder.telegram_product_display || selectedOrder.product_map_primary || selectedOrder.master_sku || selectedOrder.sku}
                 />
                 <ThemeInfo
                   label="ที่อยู่จากข้อมูลกลาง"

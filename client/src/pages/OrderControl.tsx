@@ -12,7 +12,7 @@ import { getOrderWarnings } from "@/lib/orderWarnings";
 import { getOrderBusinessDayRange } from "@/lib/order-business-day";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Check, CheckCircle2, Clock3, Database, Download, ExternalLink, MessageCircle, Pencil, RefreshCw, Search, Send, ShoppingCart, WalletCards, XCircle } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 
@@ -157,6 +157,7 @@ export default function OrderControl() {
   const [searchPanelOpen, setSearchPanelOpen] = useState(() => new URLSearchParams(window.location.search).get("universal") === "1");
   const [trackingCopied, setTrackingCopied] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  const lastParcelPhoneLookup = useRef("");
   useEffect(() => {
     const timer = window.setTimeout(() => setQuerySearch(search), 250);
     return () => window.clearTimeout(timer);
@@ -181,6 +182,7 @@ export default function OrderControl() {
     enabled: searchPanelOpen && Boolean(trackingInput.pure),
     staleTime: 15_000,
   });
+  const parcelPhoneLookup = trpc.projects.parcelLookup.useMutation();
   const chatThreadsQuery = trpc.chat.threads.useQuery(undefined, {
     enabled: searchPanelOpen && trackingSearchReady,
     staleTime: 60_000,
@@ -223,6 +225,19 @@ export default function OrderControl() {
   const warnedOrderCount = orderWarningRows.length;
   const trackingTerm = trackingInput.raw.toLowerCase();
   const phoneSearch = /^[+\d\s().-]+$/.test(search.trim()) ? normalizePhoneForSearch(search) : "";
+  const phoneLookupRows = useMemo(() => {
+    const payload: any = parcelPhoneLookup.data;
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.data)) return payload.data;
+    return payload?.data && typeof payload.data === "object" ? [payload.data] : [];
+  }, [parcelPhoneLookup.data]);
+  const lookupParcelPhone = (value: unknown) => {
+    const phone = normalizePhoneForSearch(value);
+    const lookupKey = `${todayBangkok()}:${phone}`;
+    if (phone.length !== 10 || !phone.startsWith("0") || lastParcelPhoneLookup.current === lookupKey) return;
+    lastParcelPhoneLookup.current = lookupKey;
+    parcelPhoneLookup.mutate({ phone });
+  };
   const fallbackTrackingRows = (trackingQueueQuery.data ?? []).filter((row: any) => {
     if (!trackingInput.raw) return false;
     const rowTracking = extractPureTrackingNumber(row.tracking_number);
@@ -233,7 +248,11 @@ export default function OrderControl() {
       .some((value) => normalizePhoneForSearch(value).includes(phoneSearch));
     return haystack.includes(trackingTerm) || phoneMatch;
   }).slice(0, 12);
-  const trackingRows = trackingInput.pure && directParcelQuery.data?.length ? directParcelQuery.data : fallbackTrackingRows;
+  const trackingRows = phoneSearch.length === 10 && phoneLookupRows.length
+    ? phoneLookupRows
+    : trackingInput.pure && directParcelQuery.data?.length
+      ? directParcelQuery.data
+      : fallbackTrackingRows;
   const matchingChatThreads = (chatThreadsQuery.data ?? []).filter((thread: any) => {
     if (!trackingTerm) return false;
     const haystack = [thread.chatLinkKey, thread.key, thread.customerPhone, thread.phone, thread.customerName, thread.customerId, thread.pageName, thread.preview, thread.order_number, thread.order_number_display, thread.latestOrderNumber, thread.upsert_key, thread.searchText, ...(thread.chatTimeline ?? [])]
@@ -245,7 +264,7 @@ export default function OrderControl() {
     ...(telegramSentQuery.data?.orders ?? []).map((row: any) => ({ ...row, _traceRoom: "sent" })),
     ...(telegramQueueQuery.data?.orders ?? []).map((row: any) => ({ ...row, _traceRoom: "queue" })),
   ].slice(0, 12);
-  const isRefreshing = search !== querySearch || query.isFetching || trackingQueueQuery.isFetching || directParcelQuery.isFetching || chatThreadsQuery.isFetching || telegramQueueQuery.isFetching || telegramSentQuery.isFetching;
+  const isRefreshing = search !== querySearch || query.isFetching || trackingQueueQuery.isFetching || directParcelQuery.isFetching || parcelPhoneLookup.isPending || chatThreadsQuery.isFetching || telegramQueueQuery.isFetching || telegramSentQuery.isFetching;
   const todayOrders = orders.filter(isToday);
   const sentOrders = orders.filter(isSent);
   const sendableOrders = orders.filter(canSend);
@@ -318,8 +337,10 @@ export default function OrderControl() {
               </div>
             <div className="order-search-input-shell">
               <Search aria-hidden="true" className="order-search-input-icon h-4 w-4" />
-              <Input id="order-universal-search" value={search} onChange={(event) => { setSearch(event.target.value); if (event.target.value.trim()) setSearchPanelOpen(true); }} placeholder="เบอร์โทรศัพท์ · ชื่อลูกค้า · เลขออเดอร์ · SKU · chat_link_key · เลขพัสดุ" className="order-search-input h-12 w-full rounded-xl border text-sm text-white placeholder:text-slate-500" />
+              <Input id="order-universal-search" value={search} onChange={(event) => { setSearch(event.target.value); if (event.target.value.trim()) setSearchPanelOpen(true); }} onPaste={(event) => { const pasted = event.clipboardData.getData("text"); window.setTimeout(() => lookupParcelPhone(pasted), 0); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); lookupParcelPhone(search); } }} placeholder="เบอร์โทรศัพท์ · ชื่อลูกค้า · เลขออเดอร์ · SKU · chat_link_key · เลขพัสดุ" className="order-search-input h-12 w-full rounded-xl border text-sm text-white placeholder:text-slate-500" />
+              <Button type="button" size="sm" onClick={() => lookupParcelPhone(search)} disabled={phoneSearch.length !== 10 || parcelPhoneLookup.isPending} className="shrink-0 bg-cyan-500/80 text-[10px] text-white hover:bg-cyan-400">{parcelPhoneLookup.isPending ? "กำลังค้น…" : "ค้นเบอร์"}</Button>
             </div>
+            {parcelPhoneLookup.isError ? <p className="mt-2 text-[10px] text-rose-200">ค้น ROOM3 ไม่สำเร็จ: {parcelPhoneLookup.error.message}</p> : null}
             <p className="order-search-helper mt-2 text-[10px] leading-4">ค้น HERMES · Chat · Parcel · Telegram ด้วยเบอร์โทร เลขออเดอร์ หรือ chat_link_key · วันที่/เพจใช้กรองรายการออเดอร์</p>
           </div>
           {searchPanelOpen ? <div id="order-search-filters" className="grid grid-rows-[1fr] border-t border-cyan-300/15 transition-all duration-300">

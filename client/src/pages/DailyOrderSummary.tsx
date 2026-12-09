@@ -16,7 +16,7 @@ function money(value: unknown) {
   return Number.isFinite(n) ? n : 0;
 }
 function productText(row: any) {
-  return [row.for_packer_st_display, row.manus_for_packer, row.google_for_packer, row.packer_tag_display, row.order_fibo_product, row.sku]
+  return [row.order_fibo_product, row.display_for_packer, row.manus_for_packer]
     .map(value => String(value ?? "").trim()).find(Boolean) || "ไม่มีข้อมูลสินค้า";
 }
 function csvCell(value: unknown) { return `"${String(value ?? "").replace(/"/g, '""').replace(/\r?\n/g, " " )}"`; }

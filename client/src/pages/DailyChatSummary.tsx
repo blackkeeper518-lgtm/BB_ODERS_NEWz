@@ -22,7 +22,7 @@ function codNumber(value: unknown) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 function productText(order: any) {
-  return [order.telegram_product_display, order.manus_for_packer, order.for_packer_st_display, order.order_fibo_product, order.google_for_packer, order.packer_tag_display, order.sku]
+  return [order.order_fibo_product, order.display_for_packer, order.manus_for_packer]
     .map(value => String(value ?? "").trim()).find(Boolean) || "ไม่มีข้อมูลสินค้าใน DEAD";
 }
 
